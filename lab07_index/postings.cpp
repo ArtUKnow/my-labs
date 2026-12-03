@@ -41,15 +41,14 @@ int ir_postings_main(int argc, char **argv) {
     Index index(argv[1]);
     char *term = normalize_word(token.word, strlen(token.word), index.mode);
     Array<uint32_t> *documents = index.find_word(token.word);
-    printf("Слово: %s\nТерм индекса: %s\nДокументов с термом: %zu\n", argv[2], term,
-           documents->length);
-    puts("Первые ID в списке документов:");
-    size_t limit = documents->length < 10 ? documents->length : 10;
-    for (size_t i = 0; i < limit; ++i)
-        printf("%s%u", i ? ", " : "", documents->items[i]);
-    putchar('\n');
+    if (strcmp(argv[2], term))
+        printf("Слово: %s → терм: %s\n", argv[2], term);
+    else
+        printf("Терм: %s\n", term);
+    printf("Документов с термом: %zu\n", documents->length);
+    size_t limit = documents->length < 3 ? documents->length : 3;
     bool good = true;
-    for (size_t i = 0; i < limit && i < 3; ++i) {
+    for (size_t i = 0; i < limit; ++i) {
         uint32_t id = documents->items[i];
         printf("  %u: %s\n", id, index.docs.items[id].title);
         if (argc == 5 && !show_fragment(argv[4], id, index.docs.items[id], term, index.mode)) {

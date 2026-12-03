@@ -1,5 +1,6 @@
 #include "index.h"
 #include "text.h"
+#include "mongo_corpus.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -15,21 +16,25 @@ namespace {
 #include "../lab07_index/index_reader.h"
 #include "query_parser.h"
 #include "result_order.h"
+#include "search_quote.h"
 }
 
 int ir_search_main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(
             stderr,
-            "usage: search INDEX_DIR [--json] [--order relevance|id] [--offset N] [--limit N]\n");
+            "usage: search INDEX_DIR [--json] [--quotes MONGODB_URI] [--order relevance|id] [--offset N] [--limit N]\n");
         return 2;
     }
     bool json = false;
+    const char *quote_corpus = NULL;
     bool relevance_order = true;
     uint64_t offset = 0, limit = UINT64_MAX;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--json"))
             json = true;
+        else if (!strcmp(argv[i], "--quotes") && i + 1 < argc)
+            quote_corpus = argv[++i];
         else if (!strcmp(argv[i], "--order") && i + 1 < argc) {
             const char *order = argv[++i];
             if (strcmp(order, "id") && strcmp(order, "relevance")) {
@@ -54,6 +59,10 @@ int ir_search_main(int argc, char **argv) {
             fprintf(stderr, "unknown search option\n");
             return 2;
         }
+    }
+    if (quote_corpus && (!json || !ir_mongo_uri(quote_corpus))) {
+        fprintf(stderr, "quotes require --json and a MongoDB URI\n");
+        return 2;
     }
     Index index(argv[1]);
     char *line = 0;
@@ -107,6 +116,13 @@ int ir_search_main(int argc, char **argv) {
                     fprintf(stdout, "%u", results->items[i]);
                 }
                 fputs("],\"documents\":[", stdout);
+                QuoteWords quote_words(index.mode);
+                if (quote_corpus) {
+                    for (size_t i = 0; i < tokens.length; ++i) {
+                        if (tokens.items[i].kind == TERM && tokens.items[i].positive)
+                            quote_words.add(tokens.items[i].text);
+                    }
+                }
                 for (size_t i = start; i < end; ++i) {
                     if (i > start)
                         fputc(',', stdout);
@@ -118,6 +134,8 @@ int ir_search_main(int argc, char **argv) {
                     json_string(stdout, doc.url);
                     fputs(",\"journal\":", stdout);
                     json_string(stdout, doc.journal);
+                    if (quote_corpus)
+                        write_search_quote(quote_corpus, id, doc.url, quote_words);
                     fputc('}', stdout);
                 }
                 fputs("]}\n", stdout);

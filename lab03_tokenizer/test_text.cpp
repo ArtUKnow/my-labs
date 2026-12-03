@@ -8,17 +8,15 @@
 
 namespace {
 int total = 0, failed = 0;
+using Tokens = std::vector<std::vector<char>>;
 void save_token(const char *text, size_t size, void *state) {
-    std::vector<char> &result = *(std::vector<char> *)state;
-    if (!result.empty())
-        result.push_back(' ');
-    result.insert(result.end(), text, text + size);
+    Tokens &tokens = *(Tokens *)state;
+    tokens.emplace_back(text, text + size);
 }
-std::vector<char> tokenize_string(const char *input, size_t length) {
-    std::vector<char> result;
-    const std::vector<char> text(input, input + length);
-    ir_tokenize(text, save_token, &result);
-    return result;
+Tokens get_tokens(const std::vector<char> &input) {
+    Tokens tokens;
+    ir_tokenize(input, save_token, &tokens);
+    return tokens;
 }
 void show_string(const char *value, size_t length) {
     putchar('"');
@@ -57,19 +55,43 @@ void show_string(const char *value, size_t length) {
     }
     putchar('"');
 }
+void show_tokens(const Tokens &tokens) {
+    putchar('[');
+    for (size_t i = 0; i < tokens.size(); ++i) {
+        if (i)
+            printf(", ");
+        show_string(tokens[i].data(), tokens[i].size());
+    }
+    putchar(']');
+}
+Tokens expected_tokens(const char *text) {
+    Tokens tokens;
+    const char *start = text;
+    while (*start) {
+        const char *end = strchr(start, ' ');
+        if (!end)
+            end = start + strlen(start);
+        tokens.emplace_back(start, end);
+        start = *end ? end + 1 : end;
+    }
+    return tokens;
+}
 void check_tokens(const char *input, const char *expected, const char *name, size_t length) {
-    std::vector<char> actual = tokenize_string(input, length);
-    const std::vector<char> expected_bytes(expected, expected + strlen(expected));
-    bool good = actual == expected_bytes;
+    const std::vector<char> input_bytes(input, input + length);
+    Tokens actual = get_tokens(input_bytes);
+    Tokens wanted = expected_tokens(expected);
+    bool good = actual.size() == wanted.size();
+    for (size_t i = 0; good && i < actual.size(); ++i)
+        good = actual[i] == wanted[i];
     ++total;
     if (!good)
         ++failed;
-    printf("  [%s] %s\n    Вход: ", good ? "OK" : "ОШИБКА", name);
-    show_string(input, length);
-    printf("\n    Ожидалось: ");
-    show_string(expected, strlen(expected));
-    printf("\n    Получено: ");
-    show_string(actual.data(), actual.size());
+    printf("  [%s] %s\n    Вход vector<char>: ", good ? "OK" : "ОШИБКА", name);
+    show_string(input_bytes.data(), input_bytes.size());
+    printf("\n    Ожидалось (%zu токенов): ", wanted.size());
+    show_tokens(wanted);
+    printf("\n    Получено (%zu токенов): ", actual.size());
+    show_tokens(actual);
     putchar('\n');
 }
 void check_tokens(const char *input, const char *expected, const char *name) {
@@ -153,9 +175,8 @@ int ir_tokenizer_tests() {
     check_tokens(long_word, long_word, "Длинный токен не обрезается");
     const std::vector<char> vector_input = {'H', 'I', ' ', char(0), 'X'};
     const std::vector<char> vector_before = vector_input;
-    std::vector<char> vector_result;
-    ir_tokenize(vector_input, save_token, &vector_result);
-    const std::vector<char> expected_vector = {'h', 'i', ' ', 'x'};
+    Tokens vector_result = get_tokens(vector_input);
+    const Tokens expected_vector = {{'h', 'i'}, {'x'}};
     bool vector_ok = vector_result == expected_vector && vector_input == vector_before;
     ++total;
     if (!vector_ok)
@@ -164,8 +185,10 @@ int ir_tokenizer_tests() {
            vector_ok ? "OK" : "ОШИБКА");
     printf("    Вход: ");
     show_string(vector_input.data(), vector_input.size());
-    printf("\n    Ожидалось: \"hi x\"\n    Получено: ");
-    show_string(vector_result.data(), vector_result.size());
+    printf("\n    Ожидалось: ");
+    show_tokens(expected_vector);
+    printf("\n    Получено: ");
+    show_tokens(vector_result);
     putchar('\n');
     std::vector<char> gzip = gzip_text("A\0B", 3);
     check_article(gzip, "A\0B", 3, true, "gzip распаковывается в vector<char> с внутренним нулём");

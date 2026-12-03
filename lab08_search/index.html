@@ -7,7 +7,10 @@
     <style>
         body { max-width: 850px; margin: 80px auto; padding: 0 24px; font: 18px/1.6 Arial, sans-serif; color: #222; }
         h1 { font-size: 32px; }
-        form { display: flex; gap: 12px; }
+        form { display: flex; border: 1px solid #999; border-radius: 4px; overflow: hidden; }
+        form:focus-within { outline: 2px solid #1967d2; outline-offset: 1px; }
+        #query { border: 0; outline: none; }
+        #searchButton { border: 0; border-left: 1px solid #999; border-radius: 0; background: #f1f3f4; }
         input { flex: 1; min-width: 0; padding: 12px; font: inherit; }
         button { padding: 12px 24px; font: inherit; cursor: pointer; }
         p { color: #555; }
@@ -15,6 +18,8 @@
         h2 { font-size: 20px; margin: 4px 0; }
         a { color: #245b9e; }
         small { color: #666; }
+        blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid #ddd; font-size: 16px; color: #444; }
+        mark { background: #fff0a6; color: inherit; }
         nav { display: flex; align-items: center; gap: 16px; margin: 24px 0; }
         .error { color: #b02020; }
         [hidden] { display: none; }
@@ -98,6 +103,56 @@
             }
         }
 
+        function showQuote(item) {
+            const quote = document.createElement('blockquote');
+            if (item.quote_error) {
+                quote.className = 'error';
+                quote.textContent = 'Цитата недоступна: ' + item.quote_error;
+                return quote;
+            }
+            const words = new Set((item.quote_matches || '').split(' ').map(word => word.toLocaleLowerCase()));
+            const queryWords = (currentQuery.match(/[\p{L}\p{N}]+(?:[-.'’][\p{L}\p{N}]+)*/gu) || [])
+                .map(word => word.toLocaleLowerCase());
+            const text = item.quote;
+            const pattern = /[\p{L}\p{N}]+(?:[-.'’][\p{L}\p{N}]+)*/gu;
+            let start = 0;
+            for (const match of text.matchAll(pattern)) {
+                if (!words.has(match[0].toLocaleLowerCase())) continue;
+                quote.append(document.createTextNode(text.slice(start, match.index)));
+                const word = match[0];
+                const lower = word.toLocaleLowerCase();
+                const positions = new Set();
+                for (const queryWord of queryWords) {
+                    let position = lower.indexOf(queryWord);
+                    while (position !== -1) {
+                        for (let i = position; i < position + queryWord.length; i++) positions.add(i);
+                        position = lower.indexOf(queryWord, position + 1);
+                    }
+                }
+                if (!positions.size) {
+                    for (let i = 0; i < word.length; i++) positions.add(i);
+                }
+                let position = 0;
+                while (position < word.length) {
+                    const highlighted = positions.has(position);
+                    let end = position + 1;
+                    while (end < word.length && positions.has(end) === highlighted) end++;
+                    const part = word.slice(position, end);
+                    if (highlighted) {
+                        const mark = document.createElement('mark');
+                        mark.textContent = part;
+                        quote.append(mark);
+                    } else {
+                        quote.append(document.createTextNode(part));
+                    }
+                    position = end;
+                }
+                start = match.index + word.length;
+            }
+            quote.append(document.createTextNode(text.slice(start)));
+            return quote;
+        }
+
         async function search(query, page) {
             if (busy || !query.trim()) return;
             busy = true;
@@ -135,7 +190,9 @@
                     original.target = '_blank';
                     original.rel = 'noopener noreferrer';
                     original.textContent = 'Оригинал ↗';
-                    article.append(label, heading, original);
+                    article.append(label, heading);
+                    if (item.quote || item.quote_error) article.append(showQuote(item));
+                    article.append(original);
                     results.append(article);
                 }
                 status.textContent = answer.count ? 'Найдено: ' + answer.count : 'Совпадений нет.';

@@ -4,7 +4,7 @@
 using namespace web;
 
 int ir_server_tests() {
-    int errors = 0;
+    int errors = ir_quote_tests();
     Text decoded;
     if (!decode_url("dark+matter%20%26%26%20%CE%B1", strlen("dark+matter%20%26%26%20%CE%B1"),
                     decoded) ||
@@ -41,12 +41,18 @@ int ir_server_tests() {
     Answer malformed;
     if (read_answer("{\"count\":1,\"documents\":[", malformed))
         ++errors;
+    answer.documents[0].quote.add("A \"quote\" <script> & русский текст\n");
+    answer.documents[0].quote_matches.add("quote русский");
+    answer.documents[0].quote_error.add("Ошибка чтения");
     Text json_output;
     write_answer(json_output, answer, 2, NULL);
     Answer decoded_answer;
     if (!read_answer(json_output.data, decoded_answer) || decoded_answer.count != 51 ||
         decoded_answer.size != 1 ||
         strcmp(decoded_answer.documents[0].title.data, answer.documents[0].title.data) ||
+        strcmp(decoded_answer.documents[0].quote.data, answer.documents[0].quote.data) ||
+        strcmp(decoded_answer.documents[0].quote_matches.data, "quote русский") ||
+        strcmp(decoded_answer.documents[0].quote_error.data, "Ошибка чтения") ||
         !strstr(json_output.data, "\"page\":2") || !strstr(json_output.data, "\"pages\":2"))
         ++errors;
     Text json_error;

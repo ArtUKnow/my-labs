@@ -222,6 +222,12 @@ bool read_document(Json &json, Document &document) {
         } else if (!strcmp(key.data, "journal")) {
             if (!json.string(document.journal))
                 return false;
+        } else if (!strcmp(key.data, "quote")) {
+            if (!json.string(document.quote)) return false;
+        } else if (!strcmp(key.data, "quote_matches")) {
+            if (!json.string(document.quote_matches)) return false;
+        } else if (!strcmp(key.data, "quote_error")) {
+            if (!json.string(document.quote_error)) return false;
         } else if (!json.skip())
             return false;
     } while (json.next(','));
@@ -292,6 +298,16 @@ void write_answer(Text &output, const Answer &answer, uint64_t page, const char 
         write_json_string(output, answer.documents[i].url.data);
         output.add(",\"journal\":");
         write_json_string(output, answer.documents[i].journal.data);
+        if (answer.documents[i].quote.size) {
+            output.add(",\"quote\":");
+            write_json_string(output, answer.documents[i].quote.data);
+            output.add(",\"quote_matches\":");
+            write_json_string(output, answer.documents[i].quote_matches.data);
+        }
+        if (answer.documents[i].quote_error.size) {
+            output.add(",\"quote_error\":");
+            write_json_string(output, answer.documents[i].quote_error.data);
+        }
         output.letter('}');
     }
     output.letter(']');

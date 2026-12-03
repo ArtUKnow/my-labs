@@ -78,7 +78,7 @@ choose_preset() {
             7) test_command=test-index ;;
             *) ./lab02_crawler/start_mongodb.sh; test_command=selftest ;;
         esac
-        test_result "$test_command" "build/lab$lab/tests.txt"
+        test_result "$test_command" "build/lab$lab/tests.txt" full
         exit 0
     fi
     case "$lab:$choice" in

@@ -61,7 +61,7 @@ struct Text {
 };
 struct Document {
     uint32_t id = 0;
-    Text title, url, journal;
+    Text title, url, journal, quote, quote_matches, quote_error;
 };
 struct Answer {
     uint64_t count;

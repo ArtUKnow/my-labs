@@ -13,8 +13,12 @@ case "${2:-}" in
     *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--open]' >&2; exit 2 ;;
 esac
 title '5. Закон Ципфа'
-explain 5
 code_owner 'lab05_zipf/zipf.cpp' 'ir_zipf_main'
+flow_begin 'Путь данных'
+flow_step 'Тексты из MongoDB' 'common/mongo_corpus.cpp' 'ir_article_text'
+flow_step 'Токены' 'lab03_tokenizer/token_rules.cpp' 'ir_tokenize'
+flow_step 'Частоты слов → ранги' 'lab05_zipf/zipf.cpp' 'ir_zipf_main'
+flow_step 'График частот и C/r: логарифмические оси' 'sh/graph.sh' 'gnuplot'
 prepare
 mkdir -p build/lab05
 cached_corpus zipf 'build/lab05/zipf.json build/lab05/zipf.svg' ./build/ir zipf "$corpus" build/lab05/zipf.json build/lab05/zipf.svg "$count"
@@ -36,10 +40,3 @@ printf '\nГрафик в логарифмических координатах:
 if [ "${2:-}" = --open ]; then
     run open -a 'Google Chrome' "$project/build/lab05/zipf.svg"
 fi
-
-flow_begin 'Путь данных: закон Ципфа'
-flow_step 'Берём тексты из MongoDB' 'common/mongo_corpus.cpp' 'ir_article_text' "Статей: $(number build/lab05/zipf.json documents); база: $corpus"
-flow_step 'Выделяем токены' 'lab03_tokenizer/token_rules.cpp' 'ir_tokenize' "Всего токенов: $(number build/lab05/zipf.json total_tokens)"
-flow_step 'Считаем частоты и ранги' 'lab05_zipf/zipf.cpp' 'ir_zipf_main' "Разных слов: $(number build/lab05/zipf.json unique_terms); частоты: build/lab05/zipf.json"
-flow_step 'Сравниваем частоты с C/r' 'sh/graph.sh' 'gnuplot' 'График по данным zipf.json: обе оси логарифмические; готовый график используется повторно при неизменных данных'
-panel_end

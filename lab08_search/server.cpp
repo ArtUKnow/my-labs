@@ -48,9 +48,12 @@ int search(const char *index, const char *query, uint64_t page, Answer &answer) 
         clearerr(stdout);
         char offset[32];
         snprintf(offset, sizeof offset, "%llu", (unsigned long long)((page - 1) * 50));
-        char *args[] = {(char *)"search", (char *)index,     (char *)"--json", (char *)"--offset",
-                        offset,           (char *)"--limit", (char *)"50"};
-        int status = ir_search_main(7, args);
+        const char *uri = getenv("IR_CORPUS_URI");
+        if (!uri || !*uri)
+            uri = "mongodb://127.0.0.1:27017/mai_labs?serverSelectionTimeoutMS=5000";
+        char *args[] = {(char *)"search", (char *)index, (char *)"--json", (char *)"--offset",
+                        offset, (char *)"--limit", (char *)"50", (char *)"--quotes", (char *)uri};
+        int status = ir_search_main(9, args);
         fflush(stdout);
         _exit(status);
     }

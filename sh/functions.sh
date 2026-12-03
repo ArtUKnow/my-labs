@@ -168,34 +168,46 @@ prepare_index() {
 }
 
 test_result() {
-    command=$1
-    output=$2
-    printf '\n%s  $ ./build/ir %s%s\n' "$muted" "$command" "$reset"
-    printf '  Запускаю проверки заново. Копия вывода: %s\n' "$output"
-    test_work=$(mktemp -d /tmp/mai-test-status.XXXXXX)
-    if (
-        if ./build/ir "$command"; then
-            printf '0\n' > "$test_work/status"
+    test_command=$1
+    test_output=$2
+    test_details=${3:-summary}
+    mkdir -p "$(dirname "$test_output")"
+    printf '\n  $ ./build/ir %s\n' "$test_command"
+    if [ "$test_details" = full ]; then
+        test_state=$(mktemp -d "${TMPDIR:-/tmp}/my-labs-tests.XXXXXX")
+        if (
+            if ./build/ir "$test_command"; then test_status=0; else test_status=$?; fi
+            printf '%s\n' "$test_status" > "$test_state/status"
+        ) 2>&1 | tee "$test_output"; then
+            test_tee_status=0
         else
-            printf '%s\n' "$?" > "$test_work/status"
+            test_tee_status=$?
         fi
-    ) 2>&1 | tee "$output"; then
-        test_status=$(cat "$test_work/status")
+        if [ -f "$test_state/status" ]; then
+            test_status=$(cat "$test_state/status")
+            rm "$test_state/status"
+        else
+            test_status=1
+        fi
+        rmdir "$test_state"
+        if [ "$test_tee_status" -ne 0 ]; then return "$test_tee_status"; fi
+    elif ./build/ir "$test_command" > "$test_output" 2>&1; then
+        test_status=0
     else
-        test_status=1
+        test_status=$?
     fi
-    rm -r "$test_work"
-    if [ "$test_status" -eq 0 ]; then
-        panel_begin 'Тесты'
-        printf '%s' "$green"
-        box_row 'Результат' 'ПРОЙДЕНО'
-        printf '%s' "$reset"
-        box_row "$(tail -n 1 "$output")"
-        box_row 'Полный вывод' "$output"
-        panel_end
-    else
-        printf '%s  ТЕСТЫ НЕ ПРОЙДЕНЫ%s\n' "$red" "$reset" >&2
+    if [ "$test_status" -ne 0 ]; then
+        if [ "$test_details" != full ]; then cat "$test_output" >&2; fi
+        printf '\nПроверки завершились с ошибкой: %s\n' "$test_status" >&2
         return "$test_status"
+    fi
+    if [ "$test_details" != full ]; then
+        test_summary=$(awk '/Итого:|failures[)]/ {summary=$0} END {print summary}' "$test_output")
+        if [ -z "$test_summary" ]; then
+            cat "$test_output"
+        else
+            printf '  Тесты: %s\n' "$test_summary"
+        fi
     fi
 }
 
@@ -259,26 +271,27 @@ console_graph() {
 }
 
 code_owner() {
-    panel_begin 'Кто выполняет'
-    box_row 'Исходник' "$project/$1"
-    box_row 'Функция' "$2"
-    panel_end
+    code_source=$1
+    code_function=$2
+    printf '\n  Исходник: %s · %s\n' "$1" "$2"
 }
 
 flow_begin() {
-    panel_begin "$1"
+    printf '\n  %s\n' "$1"
     flow_first=yes
+    flow_source=$code_source
+    flow_function=$code_function
 }
 
 flow_step() {
-    if [ "$flow_first" = no ]; then box_row '                              ↓'; fi
+    if [ "$flow_first" = no ]; then printf '    ↓\n'; fi
     flow_first=no
-    box_row "Исходник: $2"
-    box_row "Исполнитель: $3"
-    box_row "$1"
-    box_row "$4"
-}
-
-flow_preview() {
-    awk '{for (i=1; i<=NF; i++) {printf "%s%s", words ? " " : "", $i; if (++words==12) exit}} END {print ""}' "$1"
+    printf '  %s\n' "$1"
+    if [ "$2" != "$flow_source" ]; then
+        printf '    %s · %s\n' "$2" "$3"
+    elif [ "$3" != "$flow_function" ]; then
+        printf '    %s\n' "$3"
+    fi
+    flow_source=$2
+    flow_function=$3
 }

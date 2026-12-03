@@ -48,7 +48,8 @@ for mode in raw stem lemma; do
  ./build/ir postings "$work/index_$mode" DARK > "$work/dark_postings"
  grep -q '"ids":\[0,1\]' "$work/dark_search"
  grep -q 'Документов с термом: 2' "$work/dark_postings"
- grep -q '^0, 1$' "$work/dark_postings"
+ grep -q '^  0: ' "$work/dark_postings"
+ grep -q '^  1: ' "$work/dark_postings"
  if ./build/ir postings "$work/index_$mode" 'dark matter' > "$work/absent_postings" 2>&1; then
   fail 'два токена приняты как один'
  else
