@@ -1,0 +1,51 @@
+[
+  {
+    "lab": 1,
+    "pages": 4,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": false
+  },
+  {
+    "lab": 2,
+    "pages": 3,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": false
+  },
+  {
+    "lab": 3,
+    "pages": 4,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": true
+  },
+  {
+    "lab": 4,
+    "pages": 4,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": false
+  },
+  {
+    "lab": 5,
+    "pages": 4,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": true
+  },
+  {
+    "lab": 7,
+    "pages": 4,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": false
+  },
+  {
+    "lab": 8,
+    "pages": 3,
+    "editable_docx": true,
+    "compiled_latex_pdf": true,
+    "graph_embedded": false
+  }
+]

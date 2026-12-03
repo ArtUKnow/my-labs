@@ -4,7 +4,7 @@
 \usepackage[russian]{babel}
 \usepackage[margin=25mm]{geometry}
 \usepackage{graphicx,longtable,hyperref}
-\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\setlength{\tabcolsep}{4pt}\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
 \begin{titlepage}\begin{center}
 Московский авиационный институт\par\vspace{8pt}
 (национальный исследовательский университет)\par\vspace{8pt}
@@ -45,7 +45,7 @@ meta.bin & 48\\\hline
 postings.bin & 132 957 468\\\hline
 stats.json & 326\\\hline
 \end{longtable}
-\section{Масштабирование и выводы}
+\section{Выводы}
 Ограничение токенов блока не является строгой границей байтов памяти. Временные файлы и их число растут с корпусом; слияние открывает все блоки одновременно и может достичь лимита дескрипторов. Для роста в 10/\allowbreak{}100/\allowbreak{}1000 раз нужны многоступенчатое слияние с ограниченным fan-in и дисковый словарь; обещать работу текущего кода на миллионе документов без измерений нельзя. Достоинство merge sort — предсказуемость и пригодность к внешнему слиянию; недостаток — временный буфер и дисковый ввод-вывод.\par
 \section{Команды запуска}
 ./\allowbreak{}build/\allowbreak{}ir build lab01\_\allowbreak{}corpus/\allowbreak{}data/\allowbreak{}native\_\allowbreak{}documents.tsv build/\allowbreak{}full\_\allowbreak{}index stem 5000000\par

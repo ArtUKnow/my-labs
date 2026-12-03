@@ -4,7 +4,7 @@
 \usepackage[russian]{babel}
 \usepackage[margin=25mm]{geometry}
 \usepackage{graphicx,longtable,hyperref}
-\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\setlength{\tabcolsep}{4pt}\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
 \begin{titlepage}\begin{center}
 Московский авиационный институт\par\vspace{8pt}
 (национальный исследовательский университет)\par\vspace{8pt}
@@ -36,7 +36,7 @@ token\_\allowbreak{}rules.cpp реализует ir\_\allowbreak{}tokenize(text,
 \section{Результаты}
 Полный сохранённый прогон: 32 491 статья, 220 126 009 токенов; средняя длина 4.803063 символа. Чистое время токенизации и callback-статистики 6.325136 с; с чтением gzip и TSV 12.566232 с. Скорость 208716.188 КиБ/\allowbreak{}с. Числа относятся к историческому полному прогону, а не к текущим юнит-тестам. График времени по размеру документа строится из timing\_\allowbreak{}points того же прогона.\par
 \par\medskip\noindent\includegraphics[width=\textwidth]{lab03_graph.pdf}\par\medskip
-\section{Неудачные случаи и выводы}
+\section{Выводы}
 a.b разделяется на a и b: имя с точкой теряется. e с комбинируемым ударением может терять знак; химические формулы и математические обозначения разбиваются без учёта предметной семантики. Союз-2 сохраняет дефис и потому не равен двум словам. Улучшения: Unicode-нормализация и отдельные правила домена, после чего нужно перестроить индекс. Бенчмарк не доказывает абсолютную оптимальность: на коротких документах заметны накладные расходы; ускорение требует профилирования, а не произвольного обещания.\par
 \section{Команды запуска}
 printf '\%s\textbackslash{}n' 'Hello, WORLD!' | ./\allowbreak{}build/\allowbreak{}ir tokenize\par ./\allowbreak{}build/\allowbreak{}ir text-stats lab01\_\allowbreak{}corpus/\allowbreak{}data/\allowbreak{}native\_\allowbreak{}documents.tsv build/\allowbreak{}token\_\allowbreak{}stats.json\par ./\allowbreak{}build/\allowbreak{}ir test-tokenizer\par

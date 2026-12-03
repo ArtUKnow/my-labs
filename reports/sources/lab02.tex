@@ -4,7 +4,7 @@
 \usepackage[russian]{babel}
 \usepackage[margin=25mm]{geometry}
 \usepackage{graphicx,longtable,hyperref}
-\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\setlength{\tabcolsep}{4pt}\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
 \begin{titlepage}\begin{center}
 Московский авиационный институт\par\vspace{8pt}
 (национальный исследовательский университет)\par\vspace{8pt}
@@ -35,7 +35,7 @@ crawler.cpp выбирает созревшие задания текущего 
 Сценарий validation/\allowbreak{}test\_\allowbreak{}plan.sh собирает программу и вызывает CLI. Каждый кейс отделён меткой [OK]; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой ./\allowbreak{}run.sh test. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Дополнительно HTTP-сервер последовательно отвечает 200/\allowbreak{}ETag v1, 304 и 200/\allowbreak{}ETag v2; сверяются gzip, ETag и заранее известный SHA-256 тела abc. Фактическая загрузка оригинала проверена отдельно.\par
 \section{Результаты}
 В mai\_\allowbreak{}labs.articles сохранены 32 491 очищенный текст; сумма stored\_\allowbreak{}bytes — 426 017 500. В mai\_\allowbreak{}labs.raw\_\allowbreak{}documents перенесены все 32 491 HTML-страница карточек статей: 1 532 355 705 исходных байт, 271 386 327 байт gzip. У каждого тела проверены распаковка, длина и SHA-256. Обязательные поля URL/\allowbreak{}источник/\allowbreak{}даты/\allowbreak{}содержимое присутствуют у всех записей. Дополнительные оригиналы XML/\allowbreak{}PDF остаются в историческом архиве. Поиск использует общий очищенный корпус и собственный бинарный индекс, а не запросы MongoDB.\par
-\section{Ограничения и выводы}
+\section{Выводы}
 304 сохраняет тело, 200 сравнивает SHA-256; повторная загрузка с тем же хешем обновляет checked\_\allowbreak{}at. Периодический обход выполняется повторным запуском после recrawl\_\allowbreak{}after, а не внутренним планировщиком. Сжатое тело свыше 15 МиБ явно отклоняется: GridFS не реализован. Локальная блокировка не является распределённой арендой. Полный импорт сырого HTML подтверждён; записи HTML являются карточками статей, а научный полный текст получен из XML/\allowbreak{}PDF. Для повторного обхода можно использовать include\_\allowbreak{}landing=true.\par
 \section{Команды запуска}
 ./\allowbreak{}run.sh restore-mongo\par ./\allowbreak{}run.sh mongo\par ./\allowbreak{}build/\allowbreak{}ir crawl lab02\_\allowbreak{}crawler/\allowbreak{}config.yaml\par ./\allowbreak{}build/\allowbreak{}ir test-crawler\par

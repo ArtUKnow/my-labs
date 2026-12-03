@@ -4,7 +4,7 @@
 \usepackage[russian]{babel}
 \usepackage[margin=25mm]{geometry}
 \usepackage{graphicx,longtable,hyperref}
-\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\setlength{\tabcolsep}{4pt}\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
 \begin{titlepage}\begin{center}
 Московский авиационный институт\par\vspace{8pt}
 (национальный исследовательский университет)\par\vspace{8pt}
@@ -41,7 +41,7 @@ raw & 0.068182 & 0.340909 & 0.283916 & 0.232008\\\hline
 stem & 0.068182 & 0.340909 & 0.258441 & 0.202841\\\hline
 lemma & 0.068182 & 0.340909 & 0.258441 & 0.202841\\\hline
 \end{longtable}
-\section{Разбор ухудшений и выводы}
+\section{Выводы}
 Стемминг расширяет совпадения. При фиксированном top-5 и порядке ID дополнительные ранние статьи способны вытеснить целевую ниже, поэтому качество не обязано расти. Упрощённые суффиксы могут объединять разные понятия и не объединять нерегулярные формы. Ниже приведены конкретные ухудшившиеся запросы. Возможные улучшения: доменные исключения и приоритет точной формы; после изменения нужно повторить оценку. Нельзя утверждать улучшение, если NDCG уменьшился.\par
 q7: Contributions of textit textit to Cabibbo-favored textit D; ранг raw=3, stem=4; NDCG 0.5000 → 0.4307.\par
 q16: Taking Halo-independent dark matter methods out of the; ранг raw=4, stem=5; NDCG 0.4307 → 0.3869.\par
