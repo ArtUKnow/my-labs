@@ -208,7 +208,12 @@ bool read_document(Json &json, Document &document) {
         Text key;
         if (!json.string(key) || !json.take(':'))
             return false;
-        if (!strcmp(key.data, "title")) {
+        if (!strcmp(key.data, "id")) {
+            uint64_t id;
+            if (!json.number(id) || id > UINT32_MAX)
+                return false;
+            document.id = (uint32_t)id;
+        } else if (!strcmp(key.data, "title")) {
             if (!json.string(document.title))
                 return false;
         } else if (!strcmp(key.data, "url")) {
@@ -259,5 +264,41 @@ bool read_answer(const char *text, Answer &answer) {
         return false;
     json.space();
     return json.valid && !*json.cursor && (has_count || answer.error.size);
+}
+void write_json_string(Text &output, const char *text) {
+    output.letter('"');
+    for (const unsigned char *p = (const unsigned char *)text; *p; ++p) {
+        if (*p == '"' || *p == '\\') {
+            output.letter('\\');
+            output.letter((char)*p);
+        } else if (*p < 32)
+            output.format("\\u%04x", *p);
+        else
+            output.letter((char)*p);
+    }
+    output.letter('"');
+}
+void write_answer(Text &output, const Answer &answer, uint64_t page, const char *error) {
+    uint64_t pages = answer.count ? (answer.count - 1) / 50 + 1 : 1;
+    output.format("{\"count\":%llu,\"page\":%llu,\"pages\":%llu,\"documents\":[",
+                  (unsigned long long)answer.count, (unsigned long long)page,
+                  (unsigned long long)pages);
+    for (size_t i = 0; i < answer.size; ++i) {
+        if (i)
+            output.letter(',');
+        output.format("{\"id\":%u,\"title\":", answer.documents[i].id);
+        write_json_string(output, answer.documents[i].title.data);
+        output.add(",\"url\":");
+        write_json_string(output, answer.documents[i].url.data);
+        output.add(",\"journal\":");
+        write_json_string(output, answer.documents[i].journal.data);
+        output.letter('}');
+    }
+    output.letter(']');
+    if (error && *error) {
+        output.add(",\"error\":");
+        write_json_string(output, error);
+    }
+    output.letter('}');
 }
 }

@@ -47,7 +47,8 @@ void quoted(FILE *out, const char *s) {
 bool ir_mongo_uri(const char *source) {
     return !strncmp(source, "mongodb://", 10) || !strncmp(source, "mongodb+srv://", 14);
 }
-IrMongoCorpus::IrMongoCorpus(const char *uri, uint64_t limit, bool content) : state(new State) {
+IrMongoCorpus::IrMongoCorpus(const char *uri, uint64_t limit, bool content, int64_t article_id)
+    : state(new State) {
     mongoc_init();
     State &s = *(State *)state;
     s.content = content;
@@ -67,6 +68,8 @@ IrMongoCorpus::IrMongoCorpus(const char *uri, uint64_t limit, bool content) : st
     s.collection = mongoc_client_get_collection(s.client, db, "articles");
     mongoc_uri_destroy(parsed);
     bson_t query = BSON_INITIALIZER, options = BSON_INITIALIZER, sort = BSON_INITIALIZER;
+    if (article_id >= 0)
+        BSON_APPEND_INT64(&query, "_id", article_id);
     BSON_APPEND_INT32(&sort, "_id", 1);
     BSON_APPEND_DOCUMENT(&options, "sort", &sort);
     BSON_APPEND_INT32(&options, "batchSize", 32);

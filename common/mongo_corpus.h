@@ -12,7 +12,8 @@ struct IrArticle {
 };
 struct IrMongoCorpus {
     void *state;
-    IrMongoCorpus(const char *uri, uint64_t limit = 0, bool content = true);
+    IrMongoCorpus(const char *uri, uint64_t limit = 0, bool content = true,
+                  int64_t article_id = -1);
     ~IrMongoCorpus();
     bool next(IrArticle &article);
     bool good() const;

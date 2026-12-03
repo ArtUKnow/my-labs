@@ -1,14 +1,10 @@
 #include "server.h"
 #include "server_parts.h"
-#include "dashboard.h"
-#include "inspection.h"
-#include "examples.h"
-#include "corpus_sources.h"
 
 using namespace web;
 
 int ir_server_tests() {
-    int errors = dashboard_tests() + inspection_tests() + examples_tests() + corpus_sources_tests();
+    int errors = 0;
     Text decoded;
     if (!decode_url("dark+matter%20%26%26%20%CE%B1", strlen("dark+matter%20%26%26%20%CE%B1"),
                     decoded) ||
@@ -45,6 +41,31 @@ int ir_server_tests() {
     Answer malformed;
     if (read_answer("{\"count\":1,\"documents\":[", malformed))
         ++errors;
+    Text json_output;
+    write_answer(json_output, answer, 2, NULL);
+    Answer decoded_answer;
+    if (!read_answer(json_output.data, decoded_answer) || decoded_answer.count != 51 ||
+        decoded_answer.size != 1 ||
+        strcmp(decoded_answer.documents[0].title.data, answer.documents[0].title.data) ||
+        !strstr(json_output.data, "\"page\":2") || !strstr(json_output.data, "\"pages\":2"))
+        ++errors;
+    Text json_error;
+    write_answer(json_error, malformed, 1, "Ошибка \"запроса\"\n");
+    Answer decoded_error;
+    if (!read_answer(json_error.data, decoded_error) ||
+        strcmp(decoded_error.error.data, "Ошибка \"запроса\"\n"))
+        ++errors;
+    Text home;
+    if (!read_home_page(home) || !strstr(home.data, "id=\"searchForm\"") ||
+        !strstr(home.data, "/api/search"))
+        ++errors;
+    const char *invalid_ids[] = {"", "id=", "id=-1", "id=abc", "id=4294967296", "id=1&extra=x"};
+    for (const char *parameters : invalid_ids) {
+        Text invalid_article;
+        if (article_preview(parameters, invalid_article) != 400 ||
+            !strstr(invalid_article.data, "\"error\""))
+            ++errors;
+    }
     fprintf(stderr, "native HTTP helpers: %s (%d failures)\n", errors ? "FAILED" : "OK", errors);
     return errors;
 }

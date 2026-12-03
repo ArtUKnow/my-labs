@@ -1,0 +1,53 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/functions.sh"
+title '8. Булев поиск'
+prepare_index
+if [ "${1:-web}" = web ]; then
+    address='http://127.0.0.1:8000'
+    if curl --noproxy '*' -fsS "$address/api/health" 2>/dev/null | grep -q '"interface":"search"'; then
+        run open -a 'Google Chrome' "$project/lab08_search/index.html"
+        exit 0
+    fi
+    printf '\n$ ./build/ir serve --index-dir %s --port 8000\n' "$index"
+    ./build/ir serve --index-dir "$index" --port 8000 &
+    server=$!
+    trap 'kill "$server" 2>/dev/null || true' EXIT HUP INT TERM
+    attempt=0
+    while [ "$attempt" -lt 50 ]; do
+        if curl --noproxy '*' -fsS "$address/api/health" 2>/dev/null | grep -q '"interface":"search"'; then
+            run open -a 'Google Chrome' "$project/lab08_search/index.html"
+            printf '\nПоиск открыт в Chrome. Для остановки сервера: Ctrl+C.\n'
+            wait "$server"
+            exit 0
+        fi
+        if ! kill -0 "$server" 2>/dev/null; then
+            wait "$server"
+            exit 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 0.1
+    done
+    printf '%s\n' 'Сервер не запустился. Проверьте сообщения выше.' >&2
+    exit 1
+elif [ "${1:-}" = serve ]; then
+    run ./build/ir serve --index-dir "$index" --port 8000
+elif [ "${1:-}" = --stdin ]; then
+    printf '\nВведите запросы, по одному на строке. Завершение: Ctrl+D.\n'
+    run ./build/ir search "$index" --limit 5
+else
+    if [ "${1:-}" = cli ]; then shift; fi
+    mkdir -p build/lab08
+    if [ "$#" -gt 0 ]; then
+        printf '%s\n' "$*" > build/lab08/queries.txt
+    else
+        printf '%s\n' 'dark matter' '(neutrino || quark) mass' 'higgs !boson' '(the || a || and) !(particle || field)' > build/lab08/queries.txt
+    fi
+    title 'Запросы'
+    run cat build/lab08/queries.txt
+    printf '\n$ ./build/ir search %s --limit 5 < build/lab08/queries.txt\n' "$index"
+    ./build/ir search "$index" --limit 5 < build/lab08/queries.txt
+    title 'Сохранённые измерения полного индекса'
+    run cat lab08_search/results/benchmark.json
+    printf '\nСвои запросы: ./sh/lab08.sh --stdin\nФорма поиска в Chrome: ./sh/lab08.sh\n'
+fi

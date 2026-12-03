@@ -60,6 +60,7 @@ struct Text {
     }
 };
 struct Document {
+    uint32_t id = 0;
     Text title, url, journal;
 };
 struct Answer {
@@ -77,6 +78,11 @@ void encode_url(Text &output, const char *input);
 bool read_parameters(const char *query_string, Text &query, uint64_t &page);
 void escape_html(Text &output, const char *input);
 bool read_answer(const char *text, Answer &answer);
-void render(Text &output, const char *query, uint64_t page, const Answer *answer, const char *error);
+void write_answer(Text &output, const Answer &answer, uint64_t page, const char *error);
+void write_json_string(Text &output, const char *text);
+int article_preview(const char *parameters, Text &output);
+bool read_home_page(Text &output);
+void render(Text &output, const char *query, uint64_t page, const Answer *answer,
+            const char *error);
 }
 #endif

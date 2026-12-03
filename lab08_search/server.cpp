@@ -19,7 +19,6 @@
 #include <unistd.h>
 
 #include "server_parts.h"
-#include "dashboard.h"
 
 namespace web {
 int search(const char *index, const char *query, uint64_t page, Answer &answer) {
@@ -119,6 +118,8 @@ void handle_client(int client, const char *index) {
     Answer answer;
     bool searched = false;
     bool custom_response = false;
+    bool json_response = false;
+    bool article_response = false;
     const char *content_type = "text/html; charset=utf-8";
     const char *error = NULL;
     char target[16384] = {0}, method[16] = {0}, version[16] = {0};
@@ -132,15 +133,32 @@ void handle_client(int client, const char *index) {
         char *parameters = strchr(target, '?');
         if (parameters)
             *parameters++ = 0;
-        if (dashboard_route(target, parameters, body, content_type, status)) {
+        json_response = !strcmp(target, "/api/search");
+        article_response = !strcmp(target, "/api/article");
+        if (!strcmp(target, "/api/health")) {
+            content_type = "application/json; charset=utf-8";
+            body.add("{\"service\":\"mai-labs\",\"interface\":\"search\",\"ok\":true}");
             custom_response = true;
-        } else if (strcmp(target, "/search")) {
+        } else if (article_response) {
+            content_type = "application/json; charset=utf-8";
+            status = article_preview(parameters, body);
+            custom_response = true;
+        } else if (!strcmp(target, "/")) {
+            if (read_home_page(body))
+                custom_response = true;
+            else {
+                body.size = 0;
+                body.data[0] = 0;
+                status = 500;
+                error = "Не удалось открыть форму поиска";
+            }
+        } else if (strcmp(target, "/search") && !json_response) {
             status = 404;
             error = "Страница не найдена";
         } else if (parameters && !read_parameters(parameters, query, page)) {
             status = 400;
             error = "Некорректный запрос или номер страницы";
-        } else if (!strcmp(target, "/search") && query.size) {
+        } else if (query.size) {
             status = search(index, query.data, page, answer);
             searched = true;
             if (status == 400)
@@ -151,7 +169,10 @@ void handle_client(int client, const char *index) {
                 error = "Не удалось прочитать поисковый индекс";
         }
     }
-    if (!custom_response)
+    if (json_response) {
+        content_type = "application/json; charset=utf-8";
+        write_answer(body, answer, page, error);
+    } else if (!custom_response)
         render(body, query.data, page, searched ? &answer : NULL, error);
     const char *reason = status == 200   ? "OK"
                          : status == 400 ? "Bad Request"
@@ -160,8 +181,11 @@ void handle_client(int client, const char *index) {
                                          : "Internal Server Error";
     Text header;
     header.format("HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: "
-                  "%zu\r\nConnection: close\r\n\r\n",
+                  "%zu\r\nConnection: close\r\n",
                   status, reason, content_type, body.size);
+    if (json_response || article_response)
+        header.add("Access-Control-Allow-Origin: null\r\n");
+    header.add("\r\n");
     if (send_bytes(client, header.data, header.size))
         send_bytes(client, body.data, body.size);
 }

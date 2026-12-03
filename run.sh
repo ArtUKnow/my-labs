@@ -116,6 +116,6 @@ case "${1:-help}" in
     mv lab02_crawler/data/scoap3_raw.sqlite.tmp lab02_crawler/data/scoap3_raw.sqlite
     ;;
   *)
-    printf '%s\n' './run.sh build' './run.sh test' './run.sh test3' './run.sh test4' './run.sh search dark matter' './run.sh web' './run.sh prepare' './run.sh restore-index' './run.sh download-raw'
+    printf '%s\n' './run.sh build' './run.sh test' './run.sh test3' './run.sh test4' './run.sh search dark matter' './sh/lab08.sh web' './run.sh prepare' './run.sh restore-index' './run.sh download-raw'
     ;;
 esac
