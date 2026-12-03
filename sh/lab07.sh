@@ -15,14 +15,26 @@ if [ "$mode" = build ]; then
     index='build/lab07/index'
     run ./build/ir build "$corpus" "$index" stem 5000000 "$count"
 fi
-title 'Документы, термы, постинги и скорость построения'
+panel_begin 'Построенный индекс'
 show_number "$index/stats.json" documents 'Документов'
 show_number "$index/stats.json" terms 'Различных термов'
 show_number "$index/stats.json" postings 'Постингов'
 show_number "$index/stats.json" time_seconds 'Время построения' ' с'
+panel_end
 title 'Как слово представлено в обратном индексе'
-run ./build/ir postings "$index" matter
-title 'Размеры файлов индекса в байтах'
-run wc -c "$index/dictionary.bin" "$index/postings.bin" "$index/documents.bin" "$index/meta.bin"
+printf '\n  $ ./build/ir postings %s matter\n' "$index"
+./build/ir postings "$index" matter > build/lab07/postings.txt
+text_box 'Терм и список документов' build/lab07/postings.txt
+printf '\n  $ wc -c %s/dictionary.bin %s/postings.bin %s/documents.bin %s/meta.bin\n' "$index" "$index" "$index" "$index"
+panel_begin 'Файлы индекса'
+total_bytes=0
+for file in dictionary.bin postings.bin documents.bin meta.bin; do
+    bytes=$(wc -c < "$index/$file" | tr -d ' ')
+    box_row "$file" "$bytes байт"
+    total_bytes=$((total_bytes + bytes))
+done
+border '├' '┤'
+box_row 'Всего' "$total_bytes байт"
+panel_end
 test_result test-index build/lab07/tests.txt
 printf '\nПостроить отдельный индекс: ./sh/lab07.sh build 100\n'

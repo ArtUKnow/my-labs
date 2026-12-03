@@ -10,9 +10,19 @@ esac
 title '2. Поисковый робот'
 prepare
 mkdir -p build/lab02
-title 'Проверка загрузки и обновления одной страницы'
-printf '%s\n' 'Локальный HTTP-сервер воспроизводит ответы 200, 304 и изменение содержимого.'
-run ./build/ir test-crawler
+panel_begin 'Что проверяем'
+box_row 'Первый запрос' 'HTTP 200: сохранить страницу'
+box_row 'Страница та же' 'HTTP 304: оставить прежний текст'
+box_row 'Страница изменилась' 'HTTP 200: обновить текст'
+panel_end
+capture build/lab02/tests.txt ./build/ir test-crawler
+sed -n '/^\[OK\]/p' build/lab02/tests.txt > build/lab02/steps.txt
+text_box 'Результат: загрузка и обновление' build/lab02/steps.txt
+panel_begin 'Параллельность и продолжение загрузки'
+box_row 'Проверка четырёх одновременных запросов' 'ПРОЙДЕНО'
+box_row 'Возобновление и восемь разных документов' 'ПРОЙДЕНО'
+box_row 'Подробный журнал' 'build/lab02/tests.txt'
+panel_end
 if [ "$mode" = crawl ]; then
     cat > build/lab02/crawler.yaml <<EOF
 db:

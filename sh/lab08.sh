@@ -43,15 +43,19 @@ else
     else
         printf '%s\n' 'dark matter' '(neutrino || quark) mass' 'higgs !boson' '(the || a || and) !(particle || field)' > build/lab08/queries.txt
     fi
-    title 'Запросы'
-    run cat build/lab08/queries.txt
+    text_box 'Вход: поисковые запросы' build/lab08/queries.txt
     printf '\n$ ./build/ir search %s --limit 5 < build/lab08/queries.txt\n' "$index"
-    ./build/ir search "$index" --limit 5 < build/lab08/queries.txt
-    title 'Сохранённые измерения полного индекса'
+    if ./build/ir search "$index" --limit 5 < build/lab08/queries.txt > build/lab08/results.txt 2> build/lab08/errors.txt; then
+        text_box 'Результат: найденные статьи' build/lab08/results.txt
+    else
+        cat build/lab08/errors.txt >&2
+        exit 1
+    fi
     awk '
         /"query":/ { query=$0; sub(/^[[:space:]]*"query": "/,"",query); sub(/",?$/,"",query) }
         /"documents":/ { documents=$0; sub(/^.*: /,"",documents); sub(/,$/,"",documents) }
         /"median_ms":/ { time=$0; sub(/^.*: /,"",time); sub(/,$/,"",time); printf "%s\n  Документов: %s; медиана: %s мс\n",query,documents,time }
-    ' lab08_search/results/benchmark.json
+    ' lab08_search/results/benchmark.json > build/lab08/timing.txt
+    text_box 'Измерения на полном индексе' build/lab08/timing.txt
     printf '\nСвои запросы: ./sh/lab08.sh --stdin\nФорма поиска в Chrome: ./sh/lab08.sh\n'
 fi
