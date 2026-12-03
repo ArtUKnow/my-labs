@@ -1,16 +1,23 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 3
+    set -- "$preset_count"
+fi
 count=${1:-0}
 check_count "$count"
 title '3. Токенизация'
+explain 3
 prepare
 mkdir -p build/lab03
+input_text=${preset_text:-'Dark matter, СОЮЗ-2 3.14!'}
 panel_begin 'Вход'
-box_row 'Dark matter, СОЮЗ-2 3.14!'
+box_row "$input_text"
 panel_end
-printf '\n  $ %s\n' "printf '%s\n' 'Dark matter, СОЮЗ-2 3.14!' | ./build/ir tokenize"
-printf '%s\n' 'Dark matter, СОЮЗ-2 3.14!' | ./build/ir tokenize > build/lab03/tokens.txt
+quoted_text=$(printf '%s' "$input_text" | sed "s/'/'\\\\''/g")
+printf '\n  $ %s\n' "printf '%s\n' '$quoted_text' | ./build/ir tokenize"
+printf '%s\n' "$input_text" | ./build/ir tokenize > build/lab03/tokens.txt
 text_box 'Результат: токены' build/lab03/tokens.txt
 test_result test-tokenizer build/lab03/tests.txt
 run ./build/ir text-stats "$corpus" build/lab03/stats.json "$count"
@@ -21,3 +28,4 @@ show_number build/lab03/stats.json avg_token_length 'Средняя длина �
 show_number build/lab03/stats.json time_seconds 'Время токенизации' ' с'
 show_number build/lab03/stats.json kb_per_second 'Скорость' ' КиБ/с'
 panel_end
+finish 'Текст разбит на токены; измерения и тесты завершены.'

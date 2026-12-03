@@ -1,8 +1,14 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 8
+    if [ "$preset_mode" = cli ]; then set -- cli "$preset_query"; else set -- "$preset_mode"; fi
+fi
 title '8. Булев поиск'
+explain 8
 prepare_index
+result_limit=${preset_limit:-5}
 if [ "${1:-web}" = web ]; then
     address='http://127.0.0.1:8000'
     if curl --noproxy '*' -fsS "$address/api/health" 2>/dev/null | grep -q '"interface":"search"'; then
@@ -34,7 +40,7 @@ elif [ "${1:-}" = serve ]; then
     run ./build/ir serve --index-dir "$index" --port 8000
 elif [ "${1:-}" = --stdin ]; then
     printf '\nВведите запросы, по одному на строке. Завершение: Ctrl+D.\n'
-    run ./build/ir search "$index" --limit 5
+    run ./build/ir search "$index" --limit "$result_limit"
 else
     if [ "${1:-}" = cli ]; then shift; fi
     mkdir -p build/lab08
@@ -44,8 +50,8 @@ else
         printf '%s\n' 'dark matter' '(neutrino || quark) mass' 'higgs !boson' '(the || a || and) !(particle || field)' > build/lab08/queries.txt
     fi
     text_box 'Вход: поисковые запросы' build/lab08/queries.txt
-    printf '\n$ ./build/ir search %s --limit 5 < build/lab08/queries.txt\n' "$index"
-    if ./build/ir search "$index" --limit 5 < build/lab08/queries.txt > build/lab08/results.txt 2> build/lab08/errors.txt; then
+    printf '\n$ ./build/ir search %s --limit %s < build/lab08/queries.txt\n' "$index" "$result_limit"
+    if ./build/ir search "$index" --limit "$result_limit" < build/lab08/queries.txt > build/lab08/results.txt 2> build/lab08/errors.txt; then
         text_box 'Результат: найденные статьи' build/lab08/results.txt
     else
         cat build/lab08/errors.txt >&2
@@ -57,5 +63,6 @@ else
         /"median_ms":/ { time=$0; sub(/^.*: /,"",time); sub(/,$/,"",time); printf "%s\n  Документов: %s; медиана: %s мс\n",query,documents,time }
     ' lab08_search/results/benchmark.json > build/lab08/timing.txt
     text_box 'Измерения на полном индексе' build/lab08/timing.txt
+    finish 'Запросы выполнены; найденные статьи показаны.'
     printf '\nСвои запросы: ./sh/lab08.sh --stdin\nФорма поиска в Chrome: ./sh/lab08.sh\n'
 fi

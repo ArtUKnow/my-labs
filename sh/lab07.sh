@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 7
+    set -- "$preset_mode" "$preset_count"
+fi
 mode=${1:-results}
 case "$mode" in
     results) ;;
@@ -8,6 +12,7 @@ case "$mode" in
     *) printf '%s\n' 'Запуск: sh/lab07.sh [results | build КОЛИЧЕСТВО]' >&2; exit 2 ;;
 esac
 title '7. Булев индекс'
+explain 7
 prepare_index
 mkdir -p build/lab07
 if [ "$mode" = build ]; then
@@ -20,10 +25,12 @@ show_number "$index/stats.json" documents 'Документов'
 show_number "$index/stats.json" terms 'Различных термов'
 show_number "$index/stats.json" postings 'Постингов'
 show_number "$index/stats.json" time_seconds 'Время построения' ' с'
+show_number "$index/stats.json" kilobytes_per_second 'Скорость построения' ' КиБ/с'
 panel_end
 title 'Как слово представлено в обратном индексе'
-printf '\n  $ ./build/ir postings %s matter\n' "$index"
-./build/ir postings "$index" matter > build/lab07/postings.txt
+term=${preset_term:-matter}
+printf '\n  $ ./build/ir postings %s %s\n' "$index" "$term"
+./build/ir postings "$index" "$term" > build/lab07/postings.txt
 text_box 'Терм и список документов' build/lab07/postings.txt
 printf '\n  $ wc -c %s/dictionary.bin %s/postings.bin %s/documents.bin %s/meta.bin\n' "$index" "$index" "$index" "$index"
 panel_begin 'Файлы индекса'
@@ -38,3 +45,4 @@ box_row 'Всего' "$total_bytes байт"
 panel_end
 test_result test-index build/lab07/tests.txt
 printf '\nПостроить отдельный индекс: ./sh/lab07.sh build 100\n'
+finish 'Индекс прочитан; терм и список документов показаны.'

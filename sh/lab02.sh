@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 2
+    set -- "$preset_mode" "$preset_count"
+fi
 mode=${1:-results}
 case "$mode" in
     results) ;;
@@ -8,6 +12,7 @@ case "$mode" in
     *) printf '%s\n' 'Запуск: sh/lab02.sh [results | crawl КОЛИЧЕСТВО]' >&2; exit 2 ;;
 esac
 title '2. Поисковый робот'
+explain 2
 prepare
 mkdir -p build/lab02
 panel_begin 'Что проверяем'
@@ -45,3 +50,4 @@ EOF
 else
     printf '\nЗагрузить оригиналы трёх статей: ./sh/lab02.sh crawl 3\n'
 fi
+finish 'Скачивание, обновление и продолжение работы проверены.'

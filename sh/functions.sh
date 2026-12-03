@@ -4,6 +4,7 @@ project=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 cd "$project"
 corpus='mongodb://127.0.0.1:27017/mai_labs'
 index='lab01_corpus/data/native_index'
+. "$project/sh/presets.sh"
 panel_width=68
 color=''
 green=''

@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 5
+    set -- "$preset_count"
+fi
 count=${1:-0}
 check_count "$count"
 case "${2:-}" in
@@ -8,6 +12,7 @@ case "${2:-}" in
     *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--no-open]' >&2; exit 2 ;;
 esac
 title '5. Закон Ципфа'
+explain 5
 prepare
 mkdir -p build/lab05
 run ./build/ir zipf "$corpus" build/lab05/zipf.json build/lab05/zipf.svg "$count"
@@ -16,6 +21,7 @@ show_number build/lab05/zipf.json documents 'Обработано статей'
 show_number build/lab05/zipf.json total_tokens 'Всего токенов'
 show_number build/lab05/zipf.json unique_terms 'Различных слов'
 show_number build/lab05/zipf.json hapax_legomena 'Слов с единственным вхождением'
+show_number build/lab05/zipf.json time_seconds 'Время подсчёта' ' с'
 panel_end
 panel_begin 'Самые частые слова'
 box_row 'Ранг / слово' 'Число вхождений'
@@ -27,3 +33,4 @@ printf '\nГрафик в логарифмических координатах:
 if [ "${2:-}" != --no-open ]; then
     run open -a 'Google Chrome' "$project/build/lab05/zipf.svg"
 fi
+finish 'Частоты подсчитаны; график Ципфа построен.'

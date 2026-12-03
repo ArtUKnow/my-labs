@@ -1,19 +1,26 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/functions.sh"
+if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
+    choose_preset 4
+    set -- "$preset_mode"
+fi
 mode=${1:-results}
 case "$mode" in
     results|evaluate) ;;
     *) printf '%s\n' 'Запуск: sh/lab04.sh [results | evaluate]' >&2; exit 2 ;;
 esac
 title '4. Стемминг'
+explain 4
 build_program
 mkdir -p build/lab04
 printf '%s\n' "Команда для слова: printf '%s\n' СЛОВО | ./build/ir stem"
 panel_begin 'Преобразование словоформ'
 box_row 'Входное слово' 'Основа'
 border '├' '┤'
-for word in run running study studies hope hoping ракеты ракетами; do
+words=${preset_words:-'run running study studies hope hoping ракеты ракетами'}
+set -f
+for word in $words; do
     stem=$(printf '%s\n' "$word" | ./build/ir stem)
     box_row "$word" "$stem"
 done
@@ -25,6 +32,8 @@ else
     printf '\nПовторить построение трёх индексов и оценку: ./sh/lab04.sh evaluate\n'
 fi
 panel_begin 'Качество: одни запросы, один полный корпус'
+show_number lab04_stemmer/results/evaluation_raw.json query_count 'Запросов в сравнении'
+border '├' '┤'
 box_row 'Режим' 'P@5       Recall@5    NDCG@5'
 border '├' '┤'
 for normalization in raw stem lemma; do
@@ -35,3 +44,4 @@ for normalization in raw stem lemma; do
     box_row "$normalization" "$precision  $recall  $ndcg"
 done
 panel_end
+finish 'Основы слов получены; метрики сравнения показаны.'
