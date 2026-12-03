@@ -124,4 +124,3 @@ explain() {
     esac
     panel_end
 }
-
