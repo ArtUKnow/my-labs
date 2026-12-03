@@ -49,6 +49,7 @@ choose_preset() {
             ;;
     esac
     box_row '4. Проверки правильности' 'Автотесты'
+    box_row '6. Посмотреть MongoDB' 'Default, готовые запросы, custom'
     box_row '0. Выйти'
     panel_end
     while :; do
@@ -57,6 +58,11 @@ choose_preset() {
             0) exit 0 ;;
             1|2|3|4) choice=$answer; break ;;
             5) if [ "$lab" != 2 ]; then choice=5; break; fi ;;
+            6)
+                IR_MONGO_LAB=$lab ./sh/mongo.sh --menu
+                printf '\n  Вернулись к пресетам работы %s. Для выхода введите 0.\n' "$lab"
+                continue
+                ;;
         esac
         printf '  Выберите номер из меню.\n'
     done
