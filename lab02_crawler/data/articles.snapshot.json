@@ -1,0 +1,18 @@
+{
+  "database": "mai_labs",
+  "collection": "articles",
+  "documents": 32491,
+  "archive": "articles.archive.gz",
+  "sha256": "039a27a017d31d60f8d1e82aedcc18a4bcc01aead782b26ca64f571d0189a6d4",
+  "metadata_fields": [
+    "record_id",
+    "xml_url",
+    "pdf_url",
+    "source_format",
+    "source_bytes",
+    "source_words",
+    "doi",
+    "year",
+    "license"
+  ]
+}

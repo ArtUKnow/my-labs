@@ -5,7 +5,7 @@ MONGO_PACKAGE := $(shell pkg-config --exists mongoc2 && echo mongoc2 || echo lib
 MONGO_CFLAGS := $(shell pkg-config --cflags $(MONGO_PACKAGE))
 MONGO_LIBS := $(shell pkg-config --libs $(MONGO_PACKAGE))
 CPPFLAGS += $(MONGO_CFLAGS)
-LIBS = -lz -lcurl $(MONGO_LIBS)
+LIBS = -pthread -lz -lcurl $(MONGO_LIBS)
 ifeq ($(shell uname -s),Linux)
 LIBS += -lcrypto
 endif

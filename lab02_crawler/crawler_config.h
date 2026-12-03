@@ -73,6 +73,8 @@ char *join_path(const char *folder, const char *name) {
 }
 struct Config {
     char *database, *manifest, *uri;
+    char batch[65];
+    long documents = 0;
     double delay;
     long timeout, recrawl_after, retry_delay, max_pages, max_source_bytes, workers;
     bool include_landing, samples_only;
@@ -80,7 +82,7 @@ struct Config {
         : database(NULL), manifest(NULL), delay(1), timeout(30), recrawl_after(86400),
           retry_delay(60), max_pages(0), max_source_bytes(67108864), workers(1),
           include_landing(true), samples_only(false) {
-        uri=copy_text("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
+        uri = copy_text("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
     }
     ~Config() {
         free(database);
@@ -137,11 +139,15 @@ bool read_config(const char *path, Config &config) {
             continue;
         }
         trim(key);
-        if (!strcmp(section,"db") && !strcmp(key,"uri"))
-            replace_text(config.uri,value);
-        else if (!strcmp(section, "db") && (!strcmp(key, "name") || !strcmp(key,"path")))
+        if (!strcmp(section, "db") && !strcmp(key, "uri"))
+            replace_text(config.uri, value);
+        else if (!strcmp(section, "db") && (!strcmp(key, "name") || !strcmp(key, "path")))
             replace_text(database, value);
-        else if (!strcmp(section, "corpus") && !strcmp(key, "manifest"))
+        else if (!strcmp(section, "corpus") && !strcmp(key, "documents")) {
+            if (!integer_value(value, config.documents))
+                good = false;
+        } else if (!strcmp(section, "corpus") &&
+                   (!strcmp(key, "manifest") || !strcmp(key, "mongodb")))
             replace_text(manifest, value);
         else if (!strcmp(section, "corpus") && !strcmp(key, "include_landing")) {
             if (strcmp(value, "true") && strcmp(value, "false"))
@@ -181,14 +187,15 @@ bool read_config(const char *path, Config &config) {
     free(line);
     fclose(file);
     if (!database || !manifest || !config.timeout || !config.max_source_bytes ||
-        config.workers != 1 || config.max_source_bytes > INT_MAX)
+        (config.workers < 1 || config.workers > 32) || config.max_source_bytes > INT_MAX)
         good = false;
     if (!good)
-        fprintf(stderr, "crawler: invalid config; workers must be 1 for the sequential crawler\n");
+        fprintf(stderr, "crawler: invalid config; workers must be between 1 and 32\n");
     if (good) {
         char *folder = folder_of(path);
         config.database = copy_text(database);
-        config.manifest = join_path(folder, manifest);
+        config.manifest =
+            ir_mongo_uri(manifest) ? copy_text(manifest) : join_path(folder, manifest);
         free(folder);
     }
     free(database);

@@ -1,3 +1,5 @@
+#include "mongo_corpus.h"
+static uint64_t ir_corpus_limit = 0;
 #include "../common/text.h"
 #include "../common/text_support.h"
 
@@ -22,13 +24,14 @@ int ir_tokenizer_main(int argc, char **argv) {
         ir_tokenize(input.data ? input.data : "", input.size, print_token, NULL);
         return ferror(stdout) ? 1 : 0;
     }
-    if (argc == 3 && !strcmp(argv[0], "text-stats")) {
+    if ((argc == 3 || argc == 4) && !strcmp(argv[0], "text-stats")) {
+        ir_corpus_limit = argc == 4 ? strtoull(argv[3], NULL, 10) : 0;
         Stats stats;
         double start = now();
         if (!corpus(argv[1], stats))
             return 1;
         return write_stats(argv[2], stats, now() - start);
     }
-    fprintf(stderr, "usage: tokenize | text-stats DOCUMENTS_TSV OUTPUT_JSON\n");
+    fprintf(stderr, "usage: tokenize | text-stats MONGODB_URI OUTPUT_JSON [DOCUMENTS]\n");
     return 2;
 }

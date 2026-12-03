@@ -221,7 +221,7 @@
     Вход: "children"
   [OK] Неправильное множественное число
     Ожидалось: "child"
-    Получено: "built 4 documents, 9 terms, 13 postings in 0.000 seconds
+    Получено: "built 4 documents, 9 terms, 13 postings in 0.001 seconds
 child"
     Вход: "studies"
   [OK] Восстановление y
@@ -257,21 +257,46 @@ built 4 documents, 9 terms, 13 postings in 0.001 seconds
 native index tests: OK (0 failures)
 corpus field tests: OK
 native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: OK
+parallel crawler: four overlapping HTTP requests, exact max_pages, eight unique resources and inflight recovery: OK
 dashboard helpers: OK (0 failures)
 inspection helpers: OK (0 failures)
 example helpers: OK (0 failures)
 corpus source helpers: OK (0 failures)
 native HTTP helpers: OK (0 failures)
 native selftests: OK (0 failures)
-downloaded	http://127.0.0.1:65352/article.xml
+downloaded	http://127.0.0.1:56196/article.xml
+workers: 1
+peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-unchanged	http://127.0.0.1:65352/article.xml
+unchanged	http://127.0.0.1:56196/article.xml
+workers: 1
+peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-updated	http://127.0.0.1:65352/article.xml
+updated	http://127.0.0.1:56196/article.xml
+workers: 1
+peak_parallel_requests: 1
 processed: 1
+errors: 0
+pending: 0
+downloaded	http://127.0.0.1:56210/article-0.xml
+downloaded	http://127.0.0.1:56210/article-1.xml
+downloaded	http://127.0.0.1:56210/article-3.xml
+downloaded	http://127.0.0.1:56210/article-2.xml
+workers: 4
+peak_parallel_requests: 4
+processed: 4
+errors: 0
+pending: 4
+downloaded	http://127.0.0.1:56210/article-4.xml
+downloaded	http://127.0.0.1:56210/article-5.xml
+downloaded	http://127.0.0.1:56210/article-6.xml
+downloaded	http://127.0.0.1:56210/article-7.xml
+workers: 4
+peak_parallel_requests: 4
+processed: 4
 errors: 0
 pending: 0

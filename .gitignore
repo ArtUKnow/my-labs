@@ -11,3 +11,5 @@ lab01_corpus/data/native_index/
 lab02_crawler/data/raw_parts/
 
 lab02_crawler/data/mongodb/
+
+lab02_crawler/data/*.archive.gz

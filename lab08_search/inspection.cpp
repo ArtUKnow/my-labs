@@ -58,13 +58,7 @@ bool inspection_command(const char *kind, Text &command) {
     } else if (!strcmp(kind, "terms")) {
         command.add("cat lab01_corpus/data/native_index/stats.json");
     } else if (!strcmp(kind, "corpus")) {
-        command.add("find lab01_corpus/data/text/scoap3 -type f -name '*.txt.gz' -print > build/corpus_files.txt\nwc -l build/corpus_files.txt\nfind lab01_corpus/data/text/scoap3 -type f -name '*.txt.gz' \\\n");
-#ifdef __APPLE__
-        command.add("  -exec stat -f '%z' {} + > build/corpus_sizes.txt\n");
-#else
-        command.add("  -exec stat -c '%s' {} + > build/corpus_sizes.txt\n");
-#endif
-        command.add("awk '{bytes += $1} END {printf \"Сжатые тексты: %.0f Б (%.2f МиБ)\\n\", bytes, bytes / 1048576}' build/corpus_sizes.txt\nprintf '\\nСохранённая статистика корпуса:\\n'\ncat lab01_corpus/results/stats.json");
+        command.add("mongosh 'mongodb://127.0.0.1:27017/mai_labs' --quiet --eval '\ndb.articles.aggregate([{$group:{_id:null,articles:{$sum:1},stored_gzip_bytes:{$sum:\"$stored_bytes\"}}}]).forEach(printjson);\nprintjson(db.articles.stats({scale:1}));\n'");
     } else if (!strcmp(kind, "memory")) {
         command.format("printf 'RSS и VSZ указаны в КиБ; память текущего процесса сервера:\\n'\nps -o pid,rss,vsz,etime,command -p %ld", (long)getpid());
     } else if (!strcmp(kind, "crawler")) {

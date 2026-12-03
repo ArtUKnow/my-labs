@@ -8,10 +8,26 @@ prepare_program() {
     fi
 }
 
+restore_corpus() {
+    ./lab02_crawler/start_mongodb.sh
+    expected=$(sed -n 's/.*"documents": \([0-9]*\).*/\1/p' lab02_crawler/data/articles.snapshot.json)
+    actual=$(mongosh --quiet 'mongodb://127.0.0.1:27017/mai_labs' --eval 'db.articles.countDocuments()')
+    if [ "$actual" = "$expected" ]; then return 0; fi
+    if [ "$actual" != 0 ]; then
+        printf '%s\n' 'Коллекция articles заполнена частично. Автоматическое восстановление остановлено, существующие записи сохранены.' >&2
+        return 1
+    fi
+    mkdir -p lab02_crawler/data
+    if [ ! -f lab02_crawler/data/articles.archive.gz ] || [ ! -f lab02_crawler/data/articles.archive.gz.sha256 ]; then
+        gh release download cpp-labs-v1 --repo ArtUKnow/my-labs --pattern articles.archive.gz --pattern articles.archive.gz.sha256 --dir lab02_crawler/data --skip-existing
+    fi
+    (cd lab02_crawler/data && LC_ALL=C shasum -a 256 -c articles.archive.gz.sha256)
+    mongorestore --uri 'mongodb://127.0.0.1:27017' --archive=lab02_crawler/data/articles.archive.gz --gzip --nsInclude='mai_labs.articles'
+}
 prepare_paths() {
-    prepare_program
-    if [ ! -f lab01_corpus/data/native_documents.tsv ]; then
-        ./build/ir prepare
+    ./lab02_crawler/start_mongodb.sh
+    if ! ./build/ir catalog mongodb://127.0.0.1:27017/mai_labs 1 >/dev/null; then
+        restore_corpus
     fi
 }
 
@@ -67,7 +83,7 @@ case "${1:-help}" in
     prepare_program
     prepare_paths
     ./lab02_crawler/start_mongodb.sh
-    ./build/ir mongo-import lab01_corpus/data/native_documents.tsv "mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000" mai_labs
+    restore_corpus
     ;;
   web)
     ./lab02_crawler/start_mongodb.sh
@@ -77,7 +93,8 @@ case "${1:-help}" in
     ;;
   prepare)
     prepare_program
-    ./build/ir prepare
+    prepare_paths
+    ./build/ir catalog mongodb://127.0.0.1:27017/mai_labs
     ;;
   restore-index)
     mkdir -p lab01_corpus/data/native_index
@@ -94,7 +111,7 @@ case "${1:-help}" in
     gh release download cpp-labs-v1 --repo ArtUKnow/my-labs --pattern html_for_mongo.sqlite --pattern html_for_mongo.sqlite.sha256 --dir lab02_crawler/data --skip-existing
     fi
     (cd lab02_crawler/data && LC_ALL=C shasum -a 256 -c html_for_mongo.sqlite.sha256)
-    ./build/ir mongo-import lab01_corpus/data/native_documents.tsv 'mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000' mai_labs
+    restore_corpus
     ./build/import_raw lab02_crawler/data/html_for_mongo.sqlite 'mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000' mai_labs
     ;;
   download-raw)

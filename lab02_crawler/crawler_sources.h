@@ -216,6 +216,32 @@ bool add_source(Sources &sources, const Fields &row, int url, int record, int re
     return true;
 }
 bool read_sources(const Config &config, Sources &sources) {
+    if (ir_mongo_uri(config.manifest)) {
+        IrMongoCorpus reader(config.manifest, config.documents, false);
+        IrArticle article;
+        while (reader.next(article)) {
+            const char *body =
+                !strcmp(article.source_format, "xml") ? article.xml_url : article.pdf_url;
+            if (!*body || !*article.record_id) {
+                fprintf(stderr, "Missing source metadata in MongoDB article\n");
+                return false;
+            }
+            for (int kind = 0; kind < (config.include_landing ? 2 : 1); ++kind) {
+                Source *source = new Source;
+                source->url = normalize_url(kind ? article.url : body);
+                source->record_id = copy_text(article.record_id);
+                source->record_url = copy_text(article.url);
+                source->journal = copy_text(article.journal);
+                source->format = copy_text(kind ? "html" : article.source_format);
+                if (!source->url || !sources.add(source)) {
+                    delete source;
+                    return false;
+                }
+            }
+        }
+        return reader.good() && sources.size && sources.index();
+    }
+
     FILE *file = fopen(config.manifest, "r");
     if (!file) {
         perror(config.manifest);

@@ -61,24 +61,58 @@ void serve(int server) {
     close(server);
     _exit(0);
 }
-bool check_body(const char *name,const char *expected,const char *etag) {
-    mongoc_client_t *client=mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
-    mongoc_collection_t *collection=mongoc_client_get_collection(client,name,"raw_documents");bson_t query=BSON_INITIALIZER;
-    mongoc_cursor_t *cursor=mongoc_collection_find_with_opts(collection,&query,NULL,NULL);const bson_t *doc=NULL;bool good=mongoc_cursor_next(cursor,&doc);
+bool check_body(const char *name, const char *expected, const char *etag) {
+    mongoc_client_t *client =
+        mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
+    mongoc_collection_t *collection = mongoc_client_get_collection(client, name, "raw_documents");
+    bson_t query = BSON_INITIALIZER;
+    mongoc_cursor_t *cursor = mongoc_collection_find_with_opts(collection, &query, NULL, NULL);
+    const bson_t *doc = NULL;
+    bool good = mongoc_cursor_next(cursor, &doc);
     bson_iter_t it;
-    if(good)good=bson_iter_init_find(&it,doc,"raw_gzip")&&BSON_ITER_HOLDS_BINARY(&it);
-    if(good){bson_subtype_t type;uint32_t size;const uint8_t *data;bson_iter_binary(&it,&type,&size,&data);char body[128];z_stream stream={};good=inflateInit2(&stream,31)==Z_OK;
-        if(good){stream.next_in=(Bytef*)data;stream.avail_in=size;stream.next_out=(Bytef*)body;stream.avail_out=127;good=inflate(&stream,Z_FINISH)==Z_STREAM_END;if(good){body[stream.total_out]=0;good=!strcmp(body,expected);}inflateEnd(&stream);}
-        good=good&&bson_iter_init_find(&it,doc,"etag")&&!strcmp(bson_iter_utf8(&it,NULL),etag);
-        if(good&&!strcmp(expected,"abc"))good=bson_iter_init_find(&it,doc,"sha256")&&!strcmp(bson_iter_utf8(&it,NULL),"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    if (good)
+        good = bson_iter_init_find(&it, doc, "raw_gzip") && BSON_ITER_HOLDS_BINARY(&it);
+    if (good) {
+        bson_subtype_t type;
+        uint32_t size;
+        const uint8_t *data;
+        bson_iter_binary(&it, &type, &size, &data);
+        char body[128];
+        z_stream stream = {};
+        good = inflateInit2(&stream, 31) == Z_OK;
+        if (good) {
+            stream.next_in = (Bytef *)data;
+            stream.avail_in = size;
+            stream.next_out = (Bytef *)body;
+            stream.avail_out = 127;
+            good = inflate(&stream, Z_FINISH) == Z_STREAM_END;
+            if (good) {
+                body[stream.total_out] = 0;
+                good = !strcmp(body, expected);
+            }
+            inflateEnd(&stream);
+        }
+        good = good && bson_iter_init_find(&it, doc, "etag") &&
+               !strcmp(bson_iter_utf8(&it, NULL), etag);
+        if (good && !strcmp(expected, "abc"))
+            good = bson_iter_init_find(&it, doc, "sha256") &&
+                   !strcmp(bson_iter_utf8(&it, NULL),
+                           "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
-    bson_error_t error={};good=good&&!mongoc_cursor_error(cursor,&error);mongoc_cursor_destroy(cursor);bson_destroy(&query);mongoc_collection_destroy(collection);mongoc_client_destroy(client);return good;
+    bson_error_t error = {};
+    good = good && !mongoc_cursor_error(cursor, &error);
+    mongoc_cursor_destroy(cursor);
+    bson_destroy(&query);
+    mongoc_collection_destroy(collection);
+    mongoc_client_destroy(client);
+    return good;
 }
 }
 
 int ir_crawler_tests() {
     mongoc_init();
-    char database_name[100];snprintf(database_name,sizeof database_name,"mai_crawler_test_%ld",(long)getpid());
+    char database_name[100];
+    snprintf(database_name, sizeof database_name, "mai_crawler_test_%ld", (long)getpid());
     char directory[] = "/tmp/mai-crawler-test-XXXXXX";
     if (!mkdtemp(directory))
         return 1;
@@ -111,7 +145,8 @@ int ir_crawler_tests() {
     snprintf(body, sizeof(body),
              "db:\n  name: %s\nlogic:\n  workers: 1\n  delay: 0\n  timeout: 3\n  "
              "max_pages: 1\n  recrawl_after: 0\n  retry_delay: 1\ncorpus:\n  manifest: "
-             "manifest.tsv\n  include_landing: false\n",database_name);
+             "manifest.tsv\n  include_landing: false\n",
+             database_name);
     good = good && write_text(config, body);
     char command[] = "crawl";
     char *arguments[] = {command, config};
@@ -137,9 +172,15 @@ int ir_crawler_tests() {
         unlink(path);
     }
     rmdir(directory);
-    mongoc_client_t *client=mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
-    mongoc_database_t *db=mongoc_client_get_database(client,database_name);bson_error_t error={};if(!mongoc_database_drop(db,&error))good=false;mongoc_database_destroy(db);mongoc_client_destroy(client);
+    mongoc_client_t *client =
+        mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
+    mongoc_database_t *db = mongoc_client_get_database(client, database_name);
+    bson_error_t error = {};
+    if (!mongoc_database_drop(db, &error))
+        good = false;
+    mongoc_database_destroy(db);
+    mongoc_client_destroy(client);
     fprintf(stderr, "native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: %s\n",
             good ? "OK" : "FAILED");
-    return good ? 0 : 1;
+    return (good ? 0 : 1) + ir_crawler_parallel_tests();
 }

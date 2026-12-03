@@ -30,3 +30,11 @@ Crawler web example shows complete YAML and runs crawl CONFIG.yaml; real XML dow
 Live MongoDB article/resource/queue counts displayed through mongosh.
 Zipf full corpus SVG and custom 7-document SVG served successfully in lab 5.
 Report 2 updated for MongoDB; historical raw SQLite archive explicitly distinguished.
+MongoDB catalog and parallel crawler:
+Persistent corpus TSV catalogs removed; statistics, tokenization, Zipf and index build read articles through IrMongoCorpus.
+The full index rebuilt from MongoDB is byte-identical to the existing four binary files.
+Four overlapping HTTP requests verified by a fixture server that withholds all responses until four clients arrive.
+Two runs of max_pages=4 stored eight unique resources; an injected inflight entry recovered successfully.
+Each worker owns its MongoDB client; queue claims and global max_pages are mutex-protected; request starts share the configured delay.
+BSON snapshot restores into a fresh temporary database: 32,491 articles, typed catalog and index build passed without TSV.
+All selected web commands use MongoDB URIs; seven reports and plots served successfully.

@@ -1,4 +1,5 @@
 #include "index.h"
+#include "mongo_corpus.h"
 #include "text.h"
 #include <errno.h>
 #include <stdint.h>
@@ -17,9 +18,9 @@ namespace {
 }
 
 int ir_index_main(int argc, char **argv) {
-    if (argc < 3 || argc > 5) {
-        fprintf(stderr, "usage: build DOCUMENTS_TSV INDEX_DIR [raw|stem|lemma] "
-                        "[block_token_limit]\n");
+    if (argc < 3 || argc > 6) {
+        fprintf(stderr, "usage: build SOURCE INDEX_DIR [raw|stem|lemma] "
+                        "[block_token_limit] [documents]\n");
         return 2;
     }
     int mode = 1;
@@ -46,16 +47,20 @@ int ir_index_main(int argc, char **argv) {
     }
     if (mkdir(argv[2], 0755) && errno != EEXIST)
         stop_with_error("cannot create index directory");
-    FILE *manifest = fopen(argv[1], "r");
-    if (!manifest)
+    bool mongo = ir_mongo_uri(argv[1]);
+    IrMongoCorpus *reader =
+        mongo ? new IrMongoCorpus(argv[1], argc == 6 ? strtoull(argv[5], NULL, 10) : 0) : NULL;
+    IrArticle article;
+    FILE *manifest = mongo ? NULL : fopen(argv[1], "r");
+    if (!mongo && !manifest)
         stop_with_error("cannot open document manifest");
     FILE *docs = open_file(argv[2], "documents.bin", "wb");
     header(docs, "IRDOCS01");
     put64(docs, 0);
     char *line = 0;
     size_t capacity = 0;
-    ssize_t n = getline(&line, &capacity, manifest);
-    if (n < 0 || strcmp(line, "id\tpath\turl\ttitle\tjournal\n"))
+    ssize_t n = mongo ? 0 : getline(&line, &capacity, manifest);
+    if (!mongo && (n < 0 || strcmp(line, "id\tpath\turl\ttitle\tjournal\n")))
         stop_with_error("invalid document manifest header");
     WordMap map;
     BuildContext context = {&map, 0, mode, 0, 0};
@@ -63,24 +68,38 @@ int ir_index_main(int argc, char **argv) {
     uint64_t input_bytes = 0;
     struct timespec started, finished;
     clock_gettime(CLOCK_MONOTONIC, &started);
-    while ((n = getline(&line, &capacity, manifest)) >= 0) {
-        while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r'))
-            line[--n] = 0;
-        char *cursor = line;
-        char *id = field(cursor), *path = field(cursor), *url = field(cursor),
-             *title = field(cursor), *journal = field(cursor);
-        if (!id || !path || !url || !title || !journal || cursor)
-            stop_with_error("invalid document row");
-        char *end = 0;
-        unsigned long value = strtoul(id, &end, 10);
-        if (!*id || *end || value != context.doc)
-            stop_with_error("document ids must be contiguous from zero");
+    while (mongo ? reader->next(article) : (n = getline(&line, &capacity, manifest)) >= 0) {
+        char *url = NULL, *title = NULL, *journal = NULL, *path = NULL;
+        if (!mongo) {
+            while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r'))
+                line[--n] = 0;
+            char *cursor = line;
+            char *id = field(cursor);
+            path = field(cursor);
+            url = field(cursor);
+            title = field(cursor);
+            journal = field(cursor);
+            if (!id || !path || !url || !title || !journal || cursor)
+                stop_with_error("invalid document row");
+            char *end = 0;
+            unsigned long value = strtoul(id, &end, 10);
+            if (!*id || *end || value != context.doc)
+                stop_with_error("document ids must be contiguous from zero");
+        } else {
+            if (article.id != context.doc)
+                stop_with_error("MongoDB ids must be contiguous from zero");
+            url = (char *)article.url;
+            title = (char *)article.title;
+            journal = (char *)article.journal;
+        }
         put32(docs, context.doc);
         put_string(docs, title);
         put_string(docs, url);
         put_string(docs, journal);
         size_t length = 0;
-        char *text = read_gzip(path, length);
+        char *text = mongo ? ir_article_text(article, length) : read_gzip(path, length);
+        if (!text)
+            stop_with_error("cannot read MongoDB article");
         input_bytes += length;
         ir_tokenize(text, length, add_token, &context);
         free(text);
@@ -92,10 +111,12 @@ int ir_index_main(int argc, char **argv) {
         if (context.doc % 5000 == 0)
             fprintf(stderr, "indexed %u documents\n", context.doc);
     }
-    if (ferror(manifest))
+    if (mongo ? !reader->good() : ferror(manifest))
         stop_with_error("manifest read failed");
     free(line);
-    close_file(manifest);
+    if (manifest)
+        close_file(manifest);
+    delete reader;
     if (map.entries.length || !blocks)
         write_block(map, argv[2], blocks++);
     if (fseeko(docs, 12, SEEK_SET))

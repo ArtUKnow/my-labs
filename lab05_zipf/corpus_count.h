@@ -52,6 +52,29 @@ void stats_token(const char *t, size_t, void *user) {
     }
 }
 bool corpus(const char *manifest, Stats &stats) {
+    if (ir_mongo_uri(manifest)) {
+        IrMongoCorpus reader(manifest, ir_corpus_limit);
+        IrArticle article;
+        while (reader.next(article)) {
+            size_t size = 0;
+            char *body = ir_article_text(article, size);
+            if (!body)
+                return false;
+            uint64_t before = stats.tokens;
+            double begin = now();
+            ir_tokenize(body, size, stats_token, &stats);
+            double seconds = now() - begin;
+            free(body);
+            if (stats.documents == stats.cap) {
+                stats.cap = stats.cap ? stats.cap * 2 : 128;
+                stats.points = (Point *)checked(realloc(stats.points, stats.cap * sizeof(Point)));
+            }
+            stats.points[stats.documents++] = Point{(uint64_t)size, stats.tokens - before, seconds};
+            stats.bytes += size;
+        }
+        return reader.good() && stats.documents > 0;
+    }
+
     FILE *f = fopen(manifest, "r");
     if (!f) {
         perror(manifest);

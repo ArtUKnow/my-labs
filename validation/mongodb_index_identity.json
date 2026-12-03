@@ -1,0 +1,18 @@
+{
+  "dictionary.bin": {
+    "existing": "d8a9c24799ccf4bf8d1e3f2c3d95ccdb529d2cb8e0080e1a1bab37375782e2f0",
+    "from_mongodb": "d8a9c24799ccf4bf8d1e3f2c3d95ccdb529d2cb8e0080e1a1bab37375782e2f0"
+  },
+  "postings.bin": {
+    "existing": "6ff779998114a44ee40d363d4ba60398748d1f7e8dd231817efd4ac33e45b5c9",
+    "from_mongodb": "6ff779998114a44ee40d363d4ba60398748d1f7e8dd231817efd4ac33e45b5c9"
+  },
+  "documents.bin": {
+    "existing": "4bb8c3864e53ec6728d2c5c069911fa4c97b6419fcb1475f00a0d135b663d1ef",
+    "from_mongodb": "4bb8c3864e53ec6728d2c5c069911fa4c97b6419fcb1475f00a0d135b663d1ef"
+  },
+  "meta.bin": {
+    "existing": "1df08b58ab96697580c62da54ef05ad682f05460dad34fe8f413ddf0e7654eb3",
+    "from_mongodb": "1df08b58ab96697580c62da54ef05ad682f05460dad34fe8f413ddf0e7654eb3"
+  }
+}

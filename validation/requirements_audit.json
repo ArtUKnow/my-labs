@@ -27,7 +27,7 @@
       "lab": 1,
       "requirement": "Источники, метаданные, разметка, существующий поиск",
       "status": "Отражено в отчёте",
-      "evidence": "scoap3.tsv, sources.json, existing_search.json; URL источника возвращён в отчёт, поскольку прямо требуется заданием"
+      "evidence": "MongoDB articles metadata (record_id, doi, journal, year, URLs, source_format, source_bytes/source_words), sources.json and existing_search.json; no persistent TSV catalog"
     },
     {
       "lab": 1,
@@ -51,7 +51,7 @@
       "lab": 2,
       "requirement": "Возобновление, обновления, условный HTTP",
       "status": "Подтверждено тестами",
-      "evidence": "HTTP200/304/changed, etag, SHA256; pending/inflight/done; локальный flock"
+      "evidence": "HTTP200/304/changed, etag, SHA256; pending/inflight/done; локальный flock; four pthread workers, global delay, separate MongoDB clients, exact max_pages, eight unique resources and inflight recovery"
     },
     {
       "lab": 3,
@@ -130,6 +130,12 @@
       "requirement": "Самостоятельность и защита",
       "status": "Требует личной подготовки",
       "evidence": "Репозиторий требует самостоятельную работу; использование помощи не доказывает знание. Студент должен понимать и суметь объяснить код; это нельзя подтвердить автотестом"
+    },
+    {
+      "lab": 0,
+      "requirement": "Рабочий каталог из MongoDB, параллельная загрузка",
+      "status": "Реализовано по просьбе пользователя; правила не требуют конкретного числа потоков и не запрещают TSV",
+      "evidence": "IrMongoCorpus reads articles directly for labs 1/3/5/7, crawler and sources UI. Persistent corpus TSV files deleted. Four overlapping HTTP requests verified; full MongoDB index is byte-identical to existing index."
     }
   ]
 }

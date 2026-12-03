@@ -1,3 +1,5 @@
+#include "mongo_corpus.h"
+static uint64_t ir_corpus_limit = 0;
 #include "../common/text.h"
 #include "../common/text_support.h"
 
@@ -76,8 +78,9 @@ int zipf(const char *manifest, const char *output, const char *svg) {
 }
 }
 int ir_zipf_main(int argc, char **argv) {
-    if (argc == 4 && !strcmp(argv[0], "zipf"))
+    ir_corpus_limit = argc == 5 ? strtoull(argv[4], NULL, 10) : 0;
+    if ((argc == 4 || argc == 5) && !strcmp(argv[0], "zipf"))
         return zipf(argv[1], argv[2], argv[3]);
-    fprintf(stderr, "usage: zipf DOCUMENTS_TSV OUTPUT_JSON OUTPUT_SVG\n");
+    fprintf(stderr, "usage: zipf MONGODB_URI OUTPUT_JSON OUTPUT_SVG [DOCUMENTS]\n");
     return 2;
 }

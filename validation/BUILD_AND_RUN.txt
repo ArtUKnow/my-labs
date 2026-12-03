@@ -29,8 +29,17 @@ XML: берётся body, исключается ref-list/references, норма
 PDF: особенности порядка колонок и формул зависят от pdftotext.
 Исторический подготовленный корпус поставляется отдельно и не пересоздаётся при тестах.
 
-Перенос очищенных текстов:
+Восстановление каталога и очищенных текстов из BSON-снапшота:
 ./run.sh mongo-import
+Все рабочие чтения используют mongodb://127.0.0.1:27017/mai_labs, коллекцию articles.
+TSV-каталоги корпуса удалены. BSON-архив: lab02_crawler/data/articles.archive.gz;
+для восстановления нужен mongorestore (MongoDB Database Tools).
+Выборка задаётся последним числовым аргументом CLI: например
+./build/ir build mongodb://127.0.0.1:27017/mai_labs build/example stem 5000000 100
+./build/ir zipf mongodb://127.0.0.1:27017/mai_labs build/zipf.json build/zipf.svg 100
+./build/ir corpus-stats mongodb://127.0.0.1:27017/mai_labs build/stats.json 100
+Робот: workers от 1 до 32, основной YAML использует 4 потока; delay общий для стартов HTTP-запросов.
+Временные TSV в автотестах — изолированные фикстуры, не рабочий источник корпуса.
 
 Перенос исторического архива оригиналов:
 make build/import_raw
