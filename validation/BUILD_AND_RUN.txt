@@ -48,7 +48,10 @@ SQLite нужен лишь отдельному инструменту импо�
 
 Пересборка PDF по исходникам официального шаблона:
 ./validation/rebuild_reports.sh
-Нужны Tectonic и Times New Roman; DOCX можно править в Word или LibreOffice.
+Нужен pdfLaTeX (TeX Live) с cyrillic, lh, cm-super, babel-russian/english, csquotes, listings, colortbl.
+Основной редактируемый документ каждой лабы: reports/latex/labNN/report.tex.
+Стиль и главный файл взяты без изменений из исходного проекта преподавателя.
+Вспомогательный DOCX можно править в Word или LibreOffice.
 Редактировать DOCX и LaTeX нужно согласованно: это два независимых исходных формата.
 
 Все основные команды запуска указаны также в каждом отчёте.

@@ -13,3 +13,9 @@ lab02_crawler/data/raw_parts/
 lab02_crawler/data/mongodb/
 
 lab02_crawler/data/*.archive.gz
+
+reports/latex/**/*.aux
+reports/latex/**/*.log
+reports/latex/**/*.out
+reports/latex/**/missfont.log
+reports/latex/**/*.synctex.gz

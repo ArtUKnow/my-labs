@@ -1,0 +1,4 @@
+https://github.com/toshunster/MAI-IR/tree/main/report_pattern
+Главный файл report.tex и styles/log-style.sty каждого проекта совпадают с оригиналом.
+Канонический редактируемый формат: reports/latex/labNN/report.tex и src/*.tex.
+В titlepage.tex изменены только номер работы, ФИО и группа.

@@ -260,37 +260,37 @@ make: `build/extract_text' is up to date.
 Итого: 58; успешно: 58; ошибок: 0
 native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: OK
 parallel crawler: four overlapping HTTP requests, exact max_pages, eight unique resources and inflight recovery: OK
-downloaded	http://127.0.0.1:61233/article.xml
+downloaded	http://127.0.0.1:60123/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-unchanged	http://127.0.0.1:61233/article.xml
+unchanged	http://127.0.0.1:60123/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-updated	http://127.0.0.1:61233/article.xml
+updated	http://127.0.0.1:60123/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-downloaded	http://127.0.0.1:61247/article-3.xml
-downloaded	http://127.0.0.1:61247/article-2.xml
-downloaded	http://127.0.0.1:61247/article-1.xml
-downloaded	http://127.0.0.1:61247/article-0.xml
+downloaded	http://127.0.0.1:60137/article-3.xml
+downloaded	http://127.0.0.1:60137/article-1.xml
+downloaded	http://127.0.0.1:60137/article-2.xml
+downloaded	http://127.0.0.1:60137/article-0.xml
 workers: 4
 peak_parallel_requests: 4
 processed: 4
 errors: 0
 pending: 4
-downloaded	http://127.0.0.1:61247/article-7.xml
-downloaded	http://127.0.0.1:61247/article-5.xml
-downloaded	http://127.0.0.1:61247/article-6.xml
-downloaded	http://127.0.0.1:61247/article-4.xml
+downloaded	http://127.0.0.1:60137/article-7.xml
+downloaded	http://127.0.0.1:60137/article-5.xml
+downloaded	http://127.0.0.1:60137/article-4.xml
+downloaded	http://127.0.0.1:60137/article-6.xml
 workers: 4
 peak_parallel_requests: 4
 processed: 4
@@ -301,7 +301,7 @@ pending: 0
 Prepared paths for 3 documents
 
 [OK] ЛР1: каталог, последовательные ID и существующие файлы
-Missing corpus file: /tmp/mai-plan.9LIpdW/missing.gz
+Missing corpus file: /tmp/mai-plan.MIJlNj/missing.gz
 
 [OK] ЛР1: отсутствующий файл отклонён
 
@@ -311,11 +311,11 @@ XML has no body element; extraction rejected
 [OK] ЛР1: XML body без ссылок, отклонение XML без body и текст PDF
 
 [OK] ЛР5: 7 токенов, частоты и SVG
-built 3 documents, 6 terms, 7 postings in 0.001 seconds
+built 3 documents, 6 terms, 7 postings in 0.000 seconds
 {"query":"(dark","error":"Mismatched or unclosed bracket"}
 
 [OK] ЛР7/8: индекс raw, маленькие блоки, И/ИЛИ/НЕ/скобки и ошибка запроса
-built 3 documents, 6 terms, 7 postings in 0.001 seconds
+built 3 documents, 6 terms, 7 postings in 0.000 seconds
 {"query":"(dark","error":"Mismatched or unclosed bracket"}
 
 [OK] ЛР7/8: индекс stem, маленькие блоки, И/ИЛИ/НЕ/скобки и ошибка запроса
@@ -544,7 +544,7 @@ built 3 documents, 6 terms, 7 postings in 0.001 seconds
   [OK] Неправильный глагол
     Ожидалось: "go"
     Получено: "go"
-    Вход: "childrebuilt 4 documents, 9 terms, 13 postings in 0.001 seconds
+    Вход: "childrebuilt 4 documents, 9 terms, 13 postings in 0.000 seconds
 n"
   [OK] Неправильное множественное число
     Ожидалось: "child"
@@ -590,37 +590,37 @@ example helpers: OK (0 failures)
 corpus source helpers: OK (0 failures)
 native HTTP helpers: OK (0 failures)
 native selftests: OK (0 failures)
-downloaded	http://127.0.0.1:61269/article.xml
+downloaded	http://127.0.0.1:60159/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-unchanged	http://127.0.0.1:61269/article.xml
+unchanged	http://127.0.0.1:60159/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-updated	http://127.0.0.1:61269/article.xml
+updated	http://127.0.0.1:60159/article.xml
 workers: 1
 peak_parallel_requests: 1
 processed: 1
 errors: 0
 pending: 0
-downloaded	http://127.0.0.1:61283/article-2.xml
-downloaded	http://127.0.0.1:61283/article-1.xml
-downloaded	http://127.0.0.1:61283/article-0.xml
-downloaded	http://127.0.0.1:61283/article-3.xml
+downloaded	http://127.0.0.1:60173/article-1.xml
+downloaded	http://127.0.0.1:60173/article-0.xml
+downloaded	http://127.0.0.1:60173/article-3.xml
+downloaded	http://127.0.0.1:60173/article-2.xml
 workers: 4
 peak_parallel_requests: 4
 processed: 4
 errors: 0
 pending: 4
-downloaded	http://127.0.0.1:61283/article-4.xml
-downloaded	http://127.0.0.1:61283/article-5.xml
-downloaded	http://127.0.0.1:61283/article-7.xml
-downloaded	http://127.0.0.1:61283/article-6.xml
+downloaded	http://127.0.0.1:60173/article-5.xml
+downloaded	http://127.0.0.1:60173/article-6.xml
+downloaded	http://127.0.0.1:60173/article-7.xml
+downloaded	http://127.0.0.1:60173/article-4.xml
 workers: 4
 peak_parallel_requests: 4
 processed: 4

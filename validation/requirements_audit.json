@@ -62,8 +62,8 @@
     {
       "lab": 4,
       "requirement": "Стемминг в индексе и запросе, анализ качества",
-      "status": "Подтверждено с ограничением оценки",
-      "evidence": "44 known-item запроса, три полных индекса по 32491 документу, evaluation.cpp; NDCG ухудшился, улучшение не заявляется"
+      "status": "Реализовано; рост метрик не достигнут — риск общего требования",
+      "evidence": "44 known-item запроса, три полных индекса по 32491 документу, evaluation.cpp; NDCG ухудшился, улучшение не заявляется; README general metric-growth wording remains unresolved"
     },
     {
       "lab": 4,
@@ -117,7 +117,7 @@
       "lab": 0,
       "requirement": "Официальный шаблон, редактируемый файл и PDF",
       "status": "Подтверждено",
-      "evidence": "report_pattern сохранён в reports/template; DOCX, .tex и собранный Tectonic PDF; поля даты, оценки, подписи"
+      "evidence": "Original report.tex and styles/log-style.sty copied byte-identically into every reports/latex/labNN project. Original titlepage.tex changes only number, student and group. Original problem/src/thinks/literature organization retained. PDFs compiled by pdfLaTeX; editable source is the complete TeX project."
     },
     {
       "lab": 0,
@@ -137,5 +137,19 @@
       "status": "Реализовано по просьбе пользователя; правила не требуют конкретного числа потоков и не запрещают TSV",
       "evidence": "IrMongoCorpus reads articles directly for labs 1/3/5/7, crawler and sources UI. Persistent corpus TSV files deleted. Four overlapping HTTP requests verified; full MongoDB index is byte-identical to existing index."
     }
-  ]
+  ],
+  "verdict": {
+    "implemented_minimum_labs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8
+    ],
+    "all_conditions_without_qualifications": false,
+    "formal_risk": "README requires metric growth; NDCG@5 falls from 0.28391552 to 0.25844133 after stemming. The linguistics assignment asks to analyse worsening, and that analysis is provided, but literal general metric-growth wording is not satisfied.",
+    "reproducibility_limit": "Current extraction tools are present and tested, but do not reproduce every byte of the historical extraction pipeline."
+  }
 }

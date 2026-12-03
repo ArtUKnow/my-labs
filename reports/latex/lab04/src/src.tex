@@ -1,0 +1,34 @@
+\sloppy
+\emergencystretch=3em
+\setlength{\tabcolsep}{4pt}
+\section{Описание}
+Обязательный режим stem убирает окончания английских и русских слов. Русская часть использует области RV/\allowbreak{}R1/\allowbreak{}R2 и наборы суффиксов; английская — упрощённые правила s/\allowbreak{}sses/\allowbreak{}ies, ing/\allowbreak{}ed, ly, ness, ment, tion. Это собственный ограниченный стеммер, не полная реализация всех правил Porter/\allowbreak{}Snowball. lemma — дополнительный набор исключений и правил, не полноценная словарная морфология.\par
+
+\pagebreak
+\section{Исходный код}
+
+\subsection{Технологии и зависимости}
+C++17; STL vector<char> используется только как вход токенизации, что разрешено условиями. Поисковые структуры — собственные динамические массивы, хеш-таблицы и сортировки. C/\allowbreak{}POSIX — файлы, процессы, сокеты и измерение времени. zlib — gzip; libcurl — HTTP; официальный MongoDB C Driver/\allowbreak{}libbson — хранение робота. На macOS SHA-256 вычисляется CommonCrypto, на Linux — OpenSSL. Веб-страница использует HTML/\allowbreak{}CSS/\allowbreak{}JavaScript; сервер написан на C++. Python не является частью запуска поисковой системы. Сборка: make -j4. Зависимости: компилятор C++17, make, pkg-config, zlib, libcurl, MongoDB C Driver; mongod/\allowbreak{}mongosh для робота. Linux дополнительно OpenSSL. SQLite нужен только отдельной утилите импорта исторического архива.\par
+
+\subsection{Устройство программы и алгоритм}
+stemmer.cpp выбирает язык по символам после понижения регистра; russian\_\allowbreak{}stem.h, english\_\allowbreak{}stem.h и stem\_\allowbreak{}rules.h содержат правила. lemma.cpp реализует исключения и безопасное копирование. normalisation на этапе build и search выбирается из метаданных индекса, чтобы запрос и документы обрабатывались одинаково. evaluation.cpp запускает реальный поиск и считает метрики top-5. evaluate\_\allowbreak{}stemming.sh строит три индекса по одному каталогу и воспроизводит сравнение.\par
+
+\subsection{Журнал выполнения}
+Найден исторический corpus\_\allowbreak{}runs.json для 32 494 документов. Он помечен как устаревший; текущая оценка пересоздана для 32 491 статьи. Запросы и экспертные цели лежат в results/\allowbreak{}queries.tsv и qrels.tsv. Лаба 6 не восстановлена: оценка здесь нужна для обязательного анализа стемминга.\par
+
+\subsection{План тестирования}
+Сценарий validation/\allowbreak{}test\_\allowbreak{}plan.sh собирает программу и вызывает CLI. Каждый кейс отделён меткой [OK]; изолированные тесты совместимости могут использовать временные TSV-фикстуры, но рабочий корпус не читает TSV; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой ./\allowbreak{}run.sh test. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Проверяется строка $\to$ строка: ракеты $\to$ ракет; particles $\to$ particle; running $\to$ runn у стеммера. У lemma running $\to$ run. Пары ожидаемых строк заданы явно. Проверки памяти и малых буферов сохранены отдельно. Эксперимент качества — 44 запроса поиска известной статьи с одной релевантной целью grade=3.\par
+
+\subsection{Результаты}
+Таблица ниже получена повторным CLI-экспериментом. P@5 — попадание /\allowbreak{} 5; Recall@5 — найден ли единственный целевой документ; DCG использует gain=2\textasciicircum{}3--1=7 и discount=log2(rank+1); NDCG — DCG/\allowbreak{}7; ERR использует вероятность 7/\allowbreak{}8. Это ограниченная оценка известного документа, а не полная разметка всех релевантных научных статей. Булева выдача отсортирована по ID, ранжирования по релевантности нет.\par
+\begin{longtable}{p{2.8cm}p{2.8cm}p{2.8cm}p{2.8cm}p{2.8cm}}
+Режим & P@5 & Recall@5 & NDCG@5 & ERR@5\\\hline
+raw & 0.068182 & 0.340909 & 0.283916 & 0.232008\\\hline
+stem & 0.068182 & 0.340909 & 0.258441 & 0.202841\\\hline
+lemma & 0.068182 & 0.340909 & 0.258441 & 0.202841\\\hline
+\end{longtable}
+
+\subsection{Компиляция и запуск}
+printf '\%s\textbackslash{}n' 'ракеты' 'particles' | ./\allowbreak{}build/\allowbreak{}ir stem\par ./\allowbreak{}build/\allowbreak{}ir test-stemmer\par ./\allowbreak{}validation/\allowbreak{}evaluate\_\allowbreak{}stemming.sh\par
+
+\pagebreak

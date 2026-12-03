@@ -1,51 +1,107 @@
 [
   {
     "lab": 1,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": false
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 2,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": false
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 3,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": true
+    "pages": 8,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 4,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": false
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 5,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": true
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 7,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": false
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   },
   {
     "lab": 8,
-    "pages": 4,
-    "editable_docx": true,
-    "compiled_latex_pdf": true,
-    "graph_embedded": false
+    "pages": 7,
+    "main_identical": true,
+    "style_identical": true,
+    "title_matches_original_except_personal_fields": true,
+    "original_sections": [
+      "Описание",
+      "Исходный код",
+      "Выводы",
+      "Список литературы"
+    ],
+    "service_generation_text_absent": true,
+    "no_overflow": true
   }
 ]
