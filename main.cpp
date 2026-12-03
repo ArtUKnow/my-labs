@@ -16,6 +16,7 @@ int main(int argc, char **argv) {
         return 2;
     }
     const char *command = argv[1];
+    if(!strcmp(command,"evaluate"))return ir_evaluate_main(argc-1,argv+1);
     if (!strcmp(command, "inspect"))
         return web::ir_inspection_main(argc - 1, argv + 1);
     if (!strcmp(command, "mongo-import"))

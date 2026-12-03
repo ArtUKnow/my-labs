@@ -72,12 +72,12 @@ char *join_path(const char *folder, const char *name) {
     return copy_text(result.data);
 }
 struct Config {
-    char *database, *manifest, *schema, *uri;
+    char *database, *manifest, *uri;
     double delay;
     long timeout, recrawl_after, retry_delay, max_pages, max_source_bytes, workers;
     bool include_landing, samples_only;
     Config()
-        : database(NULL), manifest(NULL), schema(NULL), delay(1), timeout(30), recrawl_after(86400),
+        : database(NULL), manifest(NULL), delay(1), timeout(30), recrawl_after(86400),
           retry_delay(60), max_pages(0), max_source_bytes(67108864), workers(1),
           include_landing(true), samples_only(false) {
         uri=copy_text("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
@@ -86,7 +86,6 @@ struct Config {
         free(database);
         free(uri);
         free(manifest);
-        free(schema);
     }
 };
 bool integer_value(const char *text, long &value) {
@@ -108,7 +107,7 @@ bool read_config(const char *path, Config &config) {
     size_t capacity = 0;
     char section[64] = "";
     bool good = true;
-    char *database = NULL, *manifest = NULL, *schema = NULL;
+    char *database = NULL, *manifest = NULL;
     while (getline(&line, &capacity, file) >= 0) {
         if (!line[0] || line[0] == '\n' || line[0] == '#')
             continue;
@@ -142,8 +141,6 @@ bool read_config(const char *path, Config &config) {
             replace_text(config.uri,value);
         else if (!strcmp(section, "db") && (!strcmp(key, "name") || !strcmp(key,"path")))
             replace_text(database, value);
-        else if (!strcmp(section, "db") && !strcmp(key, "schema"))
-            replace_text(schema, value);
         else if (!strcmp(section, "corpus") && !strcmp(key, "manifest"))
             replace_text(manifest, value);
         else if (!strcmp(section, "corpus") && !strcmp(key, "include_landing")) {
@@ -192,12 +189,10 @@ bool read_config(const char *path, Config &config) {
         char *folder = folder_of(path);
         config.database = copy_text(database);
         config.manifest = join_path(folder, manifest);
-        config.schema = join_path(folder, schema ? schema : "sql/schema.sql");
         free(folder);
     }
     free(database);
     free(manifest);
-    free(schema);
     return good;
 }
 

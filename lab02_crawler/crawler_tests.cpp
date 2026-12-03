@@ -21,28 +21,6 @@ bool write_text(const char *path, const char *text) {
     bool good = fwrite(text, 1, length, file) == length;
     return fclose(file) == 0 && good;
 }
-bool copy_file(const char *source, const char *target) {
-    FILE *input = fopen(source, "rb"), *output = fopen(target, "wb");
-    if (!input || !output) {
-        if (input)
-            fclose(input);
-        if (output)
-            fclose(output);
-        return false;
-    }
-    char block[4096];
-    size_t size;
-    bool good = true;
-    while ((size = fread(block, 1, sizeof(block), input)))
-        if (fwrite(block, 1, size, output) != size) {
-            good = false;
-            break;
-        }
-    good = good && !ferror(input);
-    fclose(input);
-    good = fclose(output) == 0 && good;
-    return good;
-}
 void serve(int server) {
     for (int request = 0; request < 3; ++request) {
         int client = accept(server, NULL, NULL);
@@ -104,23 +82,7 @@ int ir_crawler_tests() {
     char directory[] = "/tmp/mai-crawler-test-XXXXXX";
     if (!mkdtemp(directory))
         return 1;
-    char sql_folder[1024], source_folder[1024];
-    snprintf(sql_folder, sizeof(sql_folder), "%s/sql", directory);
-    mkdir(sql_folder, 0700);
-    snprintf(source_folder, sizeof(source_folder), "%s", __FILE__);
-    char *slash = strrchr(source_folder, '/');
-    if (slash)
-        *slash = 0;
-    else
-        strcpy(source_folder, ".");
-    const char *sql_names[] = {"schema.sql", "plan_recrawl.sql", "save_document.sql"};
     bool good = true;
-    for (size_t i = 0; i < 3; ++i) {
-        char source[2048], target[2048];
-        snprintf(source, sizeof(source), "%s/sql/%s", source_folder, sql_names[i]);
-        snprintf(target, sizeof(target), "%s/%s", sql_folder, sql_names[i]);
-        good = good && copy_file(source, target);
-    }
     int server = socket(AF_INET, SOCK_STREAM, 0);
     sockaddr_in address = {};
     address.sin_family = AF_INET;
@@ -174,12 +136,6 @@ int ir_crawler_tests() {
         snprintf(path, sizeof(path), "%s/%s", directory, files[i]);
         unlink(path);
     }
-    for (size_t i = 0; i < 3; ++i) {
-        char path[2048];
-        snprintf(path, sizeof(path), "%s/%s", sql_folder, sql_names[i]);
-        unlink(path);
-    }
-    rmdir(sql_folder);
     rmdir(directory);
     mongoc_client_t *client=mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
     mongoc_database_t *db=mongoc_client_get_database(client,database_name);bson_error_t error={};if(!mongoc_database_drop(db,&error))good=false;mongoc_database_destroy(db);mongoc_client_destroy(client);

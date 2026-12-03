@@ -1,0 +1,6 @@
+text documents: 5000
+text documents: 10000
+text documents: 15000
+text documents: 20000
+text documents: 25000
+text documents: 30000

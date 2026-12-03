@@ -1,0 +1,99 @@
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab01.tex:53: Underfull \hbox (badness 10000) in paragraph at lines 53--53
+warning: lab01.tex:53: Underfull \hbox (badness 1881) in paragraph at lines 53--53
+warning: lab01.tex:57: Underfull \hbox (badness 4792) in paragraph at lines 57--57
+note: Rerunning TeX because "lab01.out" changed ...
+warning: lab01.tex:53: Underfull \hbox (badness 10000) in paragraph at lines 53--53
+warning: lab01.tex:53: Underfull \hbox (badness 1881) in paragraph at lines 53--53
+warning: lab01.tex:57: Underfull \hbox (badness 4792) in paragraph at lines 57--57
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab01.pdf` (78.9169921875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+note: Rerunning TeX because "lab02.out" changed ...
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab02.pdf` (75.279296875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab03.tex:31: Underfull \hbox (badness 10000) in paragraph at lines 31--31
+warning: lab03.tex:31: Underfull \hbox (badness 1019) in paragraph at lines 31--31
+note: Rerunning TeX because "lab03.aux" changed ...
+warning: lab03.tex:31: Underfull \hbox (badness 10000) in paragraph at lines 31--31
+warning: lab03.tex:31: Underfull \hbox (badness 1019) in paragraph at lines 31--31
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab03.pdf` (171.0419921875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab04.tex:31: Underfull \hbox (badness 1097) in paragraph at lines 31--31
+warning: lab04.tex:37: Underfull \hbox (badness 3354) in paragraph at lines 37--37
+warning: lab04.tex:43: Overfull \hbox (3.0949pt too wide) in alignment at lines 38--43
+note: Rerunning TeX because "lab04.out" changed ...
+warning: lab04.tex:31: Underfull \hbox (badness 1097) in paragraph at lines 31--31
+warning: lab04.tex:37: Underfull \hbox (badness 3354) in paragraph at lines 37--37
+warning: lab04.tex:43: Overfull \hbox (3.0949pt too wide) in alignment at lines 38--43
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab04.pdf` (78.5615234375 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab05.tex:33: Underfull \hbox (badness 5245) in paragraph at lines 33--33
+note: Rerunning TeX because "lab05.out" changed ...
+warning: lab05.tex:33: Underfull \hbox (badness 5245) in paragraph at lines 33--33
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab05.pdf` (128.76171875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab07.tex:31: Underfull \hbox (badness 2126) in paragraph at lines 31--31
+warning: lab07.tex:33: Underfull \hbox (badness 10000) in paragraph at lines 33--33
+warning: lab07.tex:33: Underfull \hbox (badness 5490) in paragraph at lines 33--33
+warning: lab07.tex:33: Underfull \hbox (badness 8019) in paragraph at lines 33--33
+note: Rerunning TeX because "lab07.aux" changed ...
+warning: lab07.tex:31: Underfull \hbox (badness 2126) in paragraph at lines 31--31
+warning: lab07.tex:33: Underfull \hbox (badness 10000) in paragraph at lines 33--33
+warning: lab07.tex:33: Underfull \hbox (badness 5490) in paragraph at lines 33--33
+warning: lab07.tex:33: Underfull \hbox (badness 8019) in paragraph at lines 33--33
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab07.pdf` (76.166015625 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)
+note: Running TeX ...
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf`; build may not be reproducible in other environments
+warning: accessing absolute path `/System/Library/Fonts/Supplemental/Times New Roman Bold Italic.ttf`; build may not be reproducible in other environments
+warning: lab08.tex:31: Underfull \hbox (badness 1038) in paragraph at lines 31--31
+warning: lab08.tex:43: Underfull \hbox (badness 2359) in paragraph at lines 43--43
+note: Rerunning TeX because "lab08.aux" changed ...
+warning: lab08.tex:31: Underfull \hbox (badness 1038) in paragraph at lines 31--31
+warning: lab08.tex:43: Underfull \hbox (badness 2359) in paragraph at lines 43--43
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `reports/sources/lab08.pdf` (76.7451171875 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)

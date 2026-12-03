@@ -5,7 +5,7 @@
 "unique_terms":790598,
 "hapax_legomena":390826,
 "hapax_share":0.49434226,
-"time_seconds":12.734490,
+"time_seconds":14.750494,
 "zipf_classical":{"c":20110607.00000000,"s":1},
 "zipf_fit":{"c":408822293.44798046,"s":1.49592146,"log_mse":0.05774078},
 "top_terms":[{"term":"the","freq":20110607},{"term":"of","freq":7284054},{"term":"in","freq":5685485},{"term":"and","freq":5093056},{"term":"to","freq":4138713},{"term":"a","freq":3815603},{"term":"is","freq":3678960},{"term":"for","freq":2794266},{"term":"we","freq":2508088},{"term":"that","freq":1940027},{"term":"with","freq":1929041},{"term":"as","freq":1865385},{"term":"are","freq":1743784},{"term":"this","freq":1636185},{"term":"by","freq":1522553},{"term":"2","freq":1451504},{"term":"1","freq":1416052},{"term":"be","freq":1334960},{"term":"from","freq":1138114},{"term":"on","freq":1058209},{"term":"at","freq":1031846},{"term":"can","freq":1009375},{"term":"which","freq":912299},{"term":"where","freq":747410},{"term":"it","freq":745582},{"term":"an","freq":643095},{"term":"3","freq":604709},{"term":"have","freq":603108},{"term":"0","freq":579577},{"term":"one","freq":567991}],

@@ -1,0 +1,47 @@
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[russian]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{graphicx,longtable,hyperref}
+\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\begin{titlepage}\begin{center}
+Московский авиационный институт\par\vspace{8pt}
+(национальный исследовательский университет)\par\vspace{8pt}
+\par\vspace{8pt}
+Институт № 8 «Компьютерные науки и прикладная математика»\par\vspace{8pt}
+\par\vspace{8pt}
+Кафедра вычислительной математики и программирования\par\vspace{8pt}
+\par\vspace{8pt}
+Лабораторная работа № 3\par\vspace{8pt}
+Токенизация\par\vspace{8pt}
+по курсу «Информационный поиск»\par\vspace{8pt}
+\end{center}\vspace{40pt}\begin{flushright}
+Студент: Ганяк Александр Олегович\par
+Группа: М8О-408Б-23\par
+Преподаватель: \rule{40mm}{0.4pt}\par Дата: \rule{40mm}{0.4pt}\par Оценка: \rule{40mm}{0.4pt}\par Подпись: \rule{40mm}{0.4pt}
+\end{flushright}\vfill\begin{center}Москва, 2026\end{center}\end{titlepage}\hypersetup{pageanchor=true}
+\section{Задание}
+Реализовать токенизацию для индексации, описать правила, достоинства и неудачные случаи; измерить число и среднюю длину токенов, время, зависимость от размера и скорость на КиБ.\par
+\section{Технологии и сборка}
+C++17; собственные динамические массивы, хеш-таблицы и сортировки без STL в индексации и поиске. C/\allowbreak{}POSIX — файлы, процессы, сокеты и измерение времени. zlib — gzip; libcurl — HTTP; официальный MongoDB C Driver/\allowbreak{}libbson — хранение робота. На macOS SHA-256 вычисляется CommonCrypto, на Linux — OpenSSL. Веб-страница использует HTML/\allowbreak{}CSS/\allowbreak{}JavaScript; сервер написан на C++. Python не является частью запуска поисковой системы. Сборка: make -j4. Зависимости: компилятор C++17, make, pkg-config, zlib, libcurl, MongoDB C Driver; mongod/\allowbreak{}mongosh для робота. Linux дополнительно OpenSSL. SQLite нужен только отдельной утилите импорта исторического архива.\par
+\section{Описание метода}
+Токенизатор идёт по UTF-8, выделяет буквенные и цифровые символы по встроенным Unicode-таблицам, понижает регистр. Дефис и апостроф сохраняются внутри слова; точка и запятая — между цифрами. Прочие разделители завершают токен. Повреждённый UTF-8 разделяет токены.\par
+\section{Исходный код и алгоритм}
+token\_\allowbreak{}rules.cpp реализует ir\_\allowbreak{}tokenize(text,length,callback,state); tokenizer.cpp — CLI tokenize и text-stats. statistics.h считает показатели и время. common/\allowbreak{}text\_\allowbreak{}support.h и unicode\_\allowbreak{}data.h содержат UTF-8 и Unicode-классификацию. Индексатор и парсер запросов вызывают тот же токенизатор. Время O(B), B — число входных байтов; временная память одного токена O(L). CLI tokenize читает весь stdin в буфер, а корпусная статистика обрабатывает документы по одному.\par
+\section{Журнал выполнения}
+Убраны зависимость от системной locale и обрезание длинных слов. Тесты записаны явными парами вход/\allowbreak{}ожидание, результат сравнивается как строка; отдельные проверки контролируют границы и неизменность ввода. Невалидные байты в журнале представлены как \textbackslash{}xNN, чтобы JSON интерфейса оставался UTF-8.\par
+\section{План тестирования}
+Сценарий validation/\allowbreak{}test\_\allowbreak{}plan.sh собирает программу и вызывает CLI. Каждый кейс отделён меткой [OK]; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой ./\allowbreak{}run.sh test. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Примеры: Hello, WORLD! → hello world; Союз-2 → союз-2; one--two → one two; 3.14 сохраняется. Проверяются пустой ввод, разные алфавиты, апострофы, незавершённый UTF-8, нулевой байт, длинный токен.\par
+\section{Результаты}
+Полный сохранённый прогон: 32 491 статья, 220 126 009 токенов; средняя длина 4.803063 символа. Чистое время токенизации и callback-статистики 6.325136 с; с чтением gzip и TSV 12.566232 с. Скорость 208716.188 КиБ/\allowbreak{}с. Числа относятся к историческому полному прогону, а не к текущим юнит-тестам. График времени по размеру документа строится из timing\_\allowbreak{}points того же прогона.\par
+\par\medskip\noindent\includegraphics[width=\textwidth]{lab03_graph.pdf}\par\medskip
+\section{Неудачные случаи и выводы}
+a.b разделяется на a и b: имя с точкой теряется. e с комбинируемым ударением может терять знак; химические формулы и математические обозначения разбиваются без учёта предметной семантики. Союз-2 сохраняет дефис и потому не равен двум словам. Улучшения: Unicode-нормализация и отдельные правила домена, после чего нужно перестроить индекс. Бенчмарк не доказывает абсолютную оптимальность: на коротких документах заметны накладные расходы; ускорение требует профилирования, а не произвольного обещания.\par
+\section{Команды запуска}
+printf '\%s\textbackslash{}n' 'Hello, WORLD!' | ./\allowbreak{}build/\allowbreak{}ir tokenize\par ./\allowbreak{}build/\allowbreak{}ir text-stats lab01\_\allowbreak{}corpus/\allowbreak{}data/\allowbreak{}native\_\allowbreak{}documents.tsv build/\allowbreak{}token\_\allowbreak{}stats.json\par ./\allowbreak{}build/\allowbreak{}ir test-tokenizer\par
+\section{Использованные материалы и приложения}
+Условия: https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}toshunster/\allowbreak{}MAI-IR\par
+Шаблон: https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}toshunster/\allowbreak{}MAI-IR/\allowbreak{}tree/\allowbreak{}main/\allowbreak{}report\_\allowbreak{}pattern\par
+Приложение: исходные файлы проекта, Makefile, validation/\allowbreak{}test\_\allowbreak{}plan.sh и validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt.\par
+\end{document}

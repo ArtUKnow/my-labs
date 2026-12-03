@@ -1,0 +1,135 @@
+{
+  "upstream": "https://github.com/toshunster/MAI-IR",
+  "upstream_tree": "a6a58166e09d772025dedcdead339923c186eca2",
+  "checked": "2026-12-03",
+  "conditions": [
+    "README.md",
+    "lesson-01/homework.md",
+    "lesson-02/homework.md",
+    "lesson-04/homework.md"
+  ],
+  "legacy_supplement": "Задания-2021.pdf used only for binary format and Boolean interface details, not instead of current homework",
+  "template": "report_pattern",
+  "checks": [
+    {
+      "lab": 1,
+      "requirement": "Корпус ≥30 000, несколько тысяч слов, единая тема",
+      "status": "Подтверждено",
+      "evidence": "32 491 статья; минимум 2641 слово по пробелам; физика высоких энергий; validation/corpus_audit.json"
+    },
+    {
+      "lab": 1,
+      "requirement": "Два источника и уникальность в группе",
+      "status": "Подтверждено пользователем",
+      "evidence": "11 журналов через SCOAP³ согласованы с преподавателем; не выдаём один репозиторий за 11 сайтов"
+    },
+    {
+      "lab": 1,
+      "requirement": "Источники, метаданные, разметка, существующий поиск",
+      "status": "Отражено в отчёте",
+      "evidence": "scoap3.tsv, sources.json, existing_search.json; URL источника возвращён в отчёт, поскольку прямо требуется заданием"
+    },
+    {
+      "lab": 1,
+      "requirement": "Выделение текста",
+      "status": "С оговоркой воспроизводимости",
+      "evidence": "Добавлен libxml2 extractor body и pdftotext; текущие исторические очищенные файлы не пересоздавались и могут отличаться деталями формул"
+    },
+    {
+      "lab": 2,
+      "requirement": "Единственный аргумент YAML, секции db/logic",
+      "status": "Подтверждено",
+      "evidence": "ir crawl CONFIG.yaml; MongoDB C Driver, libcurl, zlib, Unix timestamps"
+    },
+    {
+      "lab": 2,
+      "requirement": "Сырой HTML, URL, источник, даты в MongoDB",
+      "status": "Подтверждено на полном корпусе",
+      "evidence": "32491 raw HTML in mai_labs.raw_documents; all bodies verified against preserved SHA256 and raw_bytes before import; missing required fields=0; results/mongodb_validation.json"
+    },
+    {
+      "lab": 2,
+      "requirement": "Возобновление, обновления, условный HTTP",
+      "status": "Подтверждено тестами",
+      "evidence": "HTTP200/304/changed, etag, SHA256; pending/inflight/done; локальный flock"
+    },
+    {
+      "lab": 3,
+      "requirement": "Правила и неудачные случаи, количество/длина/время",
+      "status": "Подтверждено",
+      "evidence": "Общий ir_tokenize; Unicode, дефисы, числа; 220126009 токенов; timing_points; график в отчёте"
+    },
+    {
+      "lab": 4,
+      "requirement": "Стемминг в индексе и запросе, анализ качества",
+      "status": "Подтверждено с ограничением оценки",
+      "evidence": "44 known-item запроса, три полных индекса по 32491 документу, evaluation.cpp; NDCG ухудшился, улучшение не заявляется"
+    },
+    {
+      "lab": 4,
+      "requirement": "Лемматизация",
+      "status": "Дополнительная, ограниченная",
+      "evidence": "Правила и исключения; не полноценный морфологический анализатор и не основание обещать повышенную оценку"
+    },
+    {
+      "lab": 5,
+      "requirement": "График log-log и классический закон Ципфа",
+      "status": "Подтверждено",
+      "evidence": "SVG в интерфейсе, график встроен в DOCX/PDF; c/r и fitted c/r^s; Мандельброт не реализован, необязателен"
+    },
+    {
+      "lab": 7,
+      "requirement": "Свой бинарный расширяемый прямой/обратный индекс",
+      "status": "Подтверждено",
+      "evidence": "4 бинарных файла, little endian, magic+version; собственные hash table/merge sort/heap; MongoDB не используется вместо индекса"
+    },
+    {
+      "lab": 7,
+      "requirement": "Статистика, скорость, масштабирование",
+      "status": "Подтверждено с ограничениями",
+      "evidence": "Исторический полный прогон помечен; все блоки открываются одновременно, на x100/x1000 нужен bounded fan-in"
+    },
+    {
+      "lab": 8,
+      "requirement": "Булев синтаксис, CLI/stdin/stdout, веб, 50 результатов",
+      "status": "Подтверждено",
+      "evidence": "Рекурсивный спуск NOT/AND/OR, слияние списков, /search; демонстрационный limit=5 не меняет веб-пагинацию"
+    },
+    {
+      "lab": 8,
+      "requirement": "Скорость и корректность",
+      "status": "Подтверждено",
+      "evidence": "Точные ID на контролируемом корпусе; сохранённый benchmark и повторяемый validation/benchmark_search.sh"
+    },
+    {
+      "lab": 0,
+      "requirement": "Язык и структуры данных",
+      "status": "Подтверждено по исходникам",
+      "evidence": "C++17, без STL в индексации/поиске; C-библиотеки ввода/HTTP/БД/сжатия разрешены обвязке"
+    },
+    {
+      "lab": 0,
+      "requirement": "План и автотесты через CLI",
+      "status": "Добавлено и проверено",
+      "evidence": "validation/test_plan.sh, cli_test_plan.txt; отдельные тесткейсы и ненулевой код при ошибке"
+    },
+    {
+      "lab": 0,
+      "requirement": "Официальный шаблон, редактируемый файл и PDF",
+      "status": "Подтверждено",
+      "evidence": "report_pattern сохранён в reports/template; DOCX, .tex и собранный Tectonic PDF; поля даты, оценки, подписи"
+    },
+    {
+      "lab": 0,
+      "requirement": "Удалённая лабораторная 6",
+      "status": "Не входит в сдаваемый набор",
+      "evidence": "Удалена по просьбе пользователя; обязательная оценка нормализации остаётся в лабе 4"
+    },
+    {
+      "lab": 0,
+      "requirement": "Самостоятельность и защита",
+      "status": "Требует личной подготовки",
+      "evidence": "Репозиторий требует самостоятельную работу; использование помощи не доказывает знание. Студент должен понимать и суметь объяснить код; это нельзя подтвердить автотестом"
+    }
+  ]
+}

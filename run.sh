@@ -19,7 +19,7 @@ prepare_index() {
     prepare_program
     if [ ! -f lab01_corpus/data/native_index/meta.bin ]; then
         mkdir -p lab01_corpus/data/native_index
-        (cd lab07_index/results && shasum -a 256 -c native_index.tar.gz.sha256)
+        (cd lab07_index/results && LC_ALL=C shasum -a 256 -c native_index.tar.gz.sha256)
         tar -xzf lab07_index/results/native_index.tar.gz -C lab01_corpus/data/native_index
     fi
 }
@@ -81,8 +81,21 @@ case "${1:-help}" in
     ;;
   restore-index)
     mkdir -p lab01_corpus/data/native_index
-    (cd lab07_index/results && shasum -a 256 -c native_index.tar.gz.sha256)
+    (cd lab07_index/results && LC_ALL=C shasum -a 256 -c native_index.tar.gz.sha256)
     tar -xzf lab07_index/results/native_index.tar.gz -C lab01_corpus/data/native_index
+    ;;
+  restore-mongo)
+    prepare_program
+    prepare_paths
+    ./lab02_crawler/start_mongodb.sh
+    make build/import_raw
+    mkdir -p lab02_crawler/data
+    if [ ! -f lab02_crawler/data/html_for_mongo.sqlite ] || [ ! -f lab02_crawler/data/html_for_mongo.sqlite.sha256 ]; then
+    gh release download cpp-labs-v1 --repo ArtUKnow/my-labs --pattern html_for_mongo.sqlite --pattern html_for_mongo.sqlite.sha256 --dir lab02_crawler/data --skip-existing
+    fi
+    (cd lab02_crawler/data && LC_ALL=C shasum -a 256 -c html_for_mongo.sqlite.sha256)
+    ./build/ir mongo-import lab01_corpus/data/native_documents.tsv 'mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000' mai_labs
+    ./build/import_raw lab02_crawler/data/html_for_mongo.sqlite 'mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000' mai_labs
     ;;
   download-raw)
     if [ -e lab02_crawler/data/scoap3_raw.sqlite ]; then
@@ -91,7 +104,7 @@ case "${1:-help}" in
     fi
     mkdir -p lab02_crawler/data/raw_parts
     gh release download cpp-labs-v1 --repo ArtUKnow/my-labs --pattern 'scoap3_raw.sqlite.part*' --pattern SHA256SUMS --dir lab02_crawler/data/raw_parts --skip-existing
-    (cd lab02_crawler/data/raw_parts && shasum -a 256 -c SHA256SUMS)
+    (cd lab02_crawler/data/raw_parts && LC_ALL=C shasum -a 256 -c SHA256SUMS)
     cat lab02_crawler/data/raw_parts/scoap3_raw.sqlite.part* > lab02_crawler/data/scoap3_raw.sqlite.tmp
     mv lab02_crawler/data/scoap3_raw.sqlite.tmp lab02_crawler/data/scoap3_raw.sqlite
     ;;

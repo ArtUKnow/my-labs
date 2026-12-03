@@ -1,5 +1,6 @@
 #include "corpus.h"
 #include <errno.h>
+#include <ctype.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -36,6 +37,7 @@ int ir_corpus_main(int argc, char **argv) {
         return 1;
     }
     uint64_t documents = 0, raw_bytes = 0, text_bytes = 0, stored_bytes = 0, words = 0;
+    uint64_t text_words=0,minimum_words=UINT64_MAX;
     int error = 0;
     while (row.read(input)) {
         if (row.count <= file_column || row.count <= raw_column || row.count <= words_column) {
@@ -60,9 +62,12 @@ int ir_corpus_main(int argc, char **argv) {
             break;
         }
         char buffer[65536];
-        int size;
-        while ((size = gzread(file, buffer, sizeof buffer)) > 0)
+        int size;uint64_t document_words=0;bool in_word=false;
+        while ((size = gzread(file, buffer, sizeof buffer)) > 0){
             text_bytes += (uint64_t)size;
+            for(int i=0;i<size;++i){unsigned char c=(unsigned char)buffer[i];bool gap=c==32||(c>=9&&c<=13);if(!gap&&!in_word)++document_words;in_word=!gap;}
+        }
+        text_words+=document_words;if(document_words<minimum_words)minimum_words=document_words;
         if (size < 0)
             error = 1;
         if (gzclose(file) != Z_OK)
@@ -86,11 +91,11 @@ int ir_corpus_main(int argc, char **argv) {
             "{\n  \"implementation\":\"C++ without STL\",\n  \"documents\":%llu,\n  "
             "\"raw_bytes\":%llu,\n  \"text_bytes\":%llu,\n  \"stored_bytes\":%llu,\n  "
             "\"words\":%llu,\n  \"avg_raw_bytes\":%.3f,\n  \"avg_text_bytes\":%.3f,\n  "
-            "\"avg_words\":%.3f\n}\n",
+            "\"avg_words\":%.3f,\n \"text_words_ascii_whitespace\":%llu,\n \"minimum_text_words_ascii_whitespace\":%llu,\n \"avg_text_words_ascii_whitespace\":%.6f,\n \"source_manifest_words\":%llu\n}\n",
             (unsigned long long)documents, (unsigned long long)raw_bytes,
             (unsigned long long)text_bytes, (unsigned long long)stored_bytes,
-            (unsigned long long)words, documents ? (double)raw_bytes / documents : 0,
+            (unsigned long long)text_words, documents ? (double)raw_bytes / documents : 0,
             documents ? (double)text_bytes / documents : 0,
-            documents ? (double)words / documents : 0);
+            documents ? (double)text_words / documents : 0,(unsigned long long)text_words,(unsigned long long)(documents?minimum_words:0),documents?(double)text_words/documents:0,(unsigned long long)words);
     return fclose(output) ? 1 : 0;
 }

@@ -8,21 +8,24 @@ int plot_distribution(const char *svg, Entry **ranked, size_t n, double classica
     }
     fputs("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" "
           "height=\"560\" viewBox=\"0 0 900 560\"><rect width=\"900\" "
-          "height=\"560\" fill=\"white\"/><g font-family=\"sans-serif\" "
-          "font-size=\"14\"><text x=\"65\" y=\"25\">Term frequencies: log rank / "
-          "log frequency</text><text x=\"65\" y=\"545\">Blue: corpus; red: "
-          "classical c/r; green: fitted c/r^s</text>",
+          "height=\"560\" fill=\"white\"/><g font-family=\"Times New Roman, serif\" "
+          "font-size=\"14\"><text x=\"65\" y=\"25\">Распределение терминов: логарифм ранга / "
+          "логарифм частоты</text><text x=\"65\" y=\"545\">Синий: корпус; красный: "
+          "c/r; зелёный: c/r^s</text>",
           f);
-    double xmax = log10((double)(n > 1 ? n : 2)), ymax = log10(classical > 1 ? classical : 2);
-    for (int e = 0; e <= (int)ceil(xmax); e++) {
+    double xmax = log10((double)(n > 1 ? n : 2));
+    double ymax = ceil(log10(fmax(fmax(classical,c),2.0)));
+    double smallest = n && c > 0 ? c / pow((double)n,exponent) : 1;
+    double ymin = floor(log10(fmin(1.0,fmax(smallest,1e-12))));
+    for (int e = 0; e <= (int)floor(xmax); e++) {
         double x = 65 + 760 * e / xmax;
         fprintf(f,
                 "<path d=\"M %.2f 45 V 495\" stroke=\"#ddd\"/><text x=\"%.2f\" "
                 "y=\"520\">10^%d</text>",
                 x, x, e);
     }
-    for (int e = 0; e <= (int)ceil(ymax); e++) {
-        double y = 495 - 450 * e / ymax;
+    for (int e = (int)ymin; e <= (int)ymax; e++) {
+        double y = 495 - 450 * (e-ymin) / (ymax-ymin);
         fprintf(f,
                 "<path d=\"M 65 %.2f H 825\" stroke=\"#ddd\"/><text x=\"10\" "
                 "y=\"%.2f\">10^%d</text>",
@@ -42,7 +45,7 @@ int plot_distribution(const char *svg, Entry **ranked, size_t n, double classica
             double rank = at + 1, y = curve == 0   ? (double)ranked[at]->count
                                       : curve == 1 ? classical / rank
                                                    : c / pow(rank, exponent);
-            fprintf(f, "%.2f,%.2f ", 65 + 760 * log10(rank) / xmax, 495 - 450 * log10(y) / ymax);
+            fprintf(f, "%.2f,%.2f ", 65 + 760 * log10(rank) / xmax, 495 - 450 * (log10(y)-ymin) / (ymax-ymin));
             last = at;
         }
         fputs("\"/>", f);

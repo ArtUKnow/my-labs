@@ -1,0 +1,47 @@
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[russian]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{graphicx,longtable,hyperref}
+\begin{document}\hypersetup{pageanchor=false}\sloppy\emergencystretch=5em
+\begin{titlepage}\begin{center}
+Московский авиационный институт\par\vspace{8pt}
+(национальный исследовательский университет)\par\vspace{8pt}
+\par\vspace{8pt}
+Институт № 8 «Компьютерные науки и прикладная математика»\par\vspace{8pt}
+\par\vspace{8pt}
+Кафедра вычислительной математики и программирования\par\vspace{8pt}
+\par\vspace{8pt}
+Лабораторная работа № 5\par\vspace{8pt}
+Закон Ципфа\par\vspace{8pt}
+по курсу «Информационный поиск»\par\vspace{8pt}
+\end{center}\vspace{40pt}\begin{flushright}
+Студент: Ганяк Александр Олегович\par
+Группа: М8О-408Б-23\par
+Преподаватель: \rule{40mm}{0.4pt}\par Дата: \rule{40mm}{0.4pt}\par Оценка: \rule{40mm}{0.4pt}\par Подпись: \rule{40mm}{0.4pt}
+\end{flushright}\vfill\begin{center}Москва, 2026\end{center}\end{titlepage}\hypersetup{pageanchor=true}
+\section{Задание}
+Построить распределение частот терминов в логарифмической шкале, наложить закон Ципфа и объяснить расхождения. Модель Мандельброта — необязательное дополнение.\par
+\section{Технологии и сборка}
+C++17; собственные динамические массивы, хеш-таблицы и сортировки без STL в индексации и поиске. C/\allowbreak{}POSIX — файлы, процессы, сокеты и измерение времени. zlib — gzip; libcurl — HTTP; официальный MongoDB C Driver/\allowbreak{}libbson — хранение робота. На macOS SHA-256 вычисляется CommonCrypto, на Linux — OpenSSL. Веб-страница использует HTML/\allowbreak{}CSS/\allowbreak{}JavaScript; сервер написан на C++. Python не является частью запуска поисковой системы. Сборка: make -j4. Зависимости: компилятор C++17, make, pkg-config, zlib, libcurl, MongoDB C Driver; mongod/\allowbreak{}mongosh для робота. Linux дополнительно OpenSSL. SQLite нужен только отдельной утилите импорта исторического архива.\par
+\section{Описание метода}
+Считаются частоты всех ненормализованных токенов общего корпуса, затем слова сортируются по убыванию частоты. Ранг r начинается с 1. На логарифмических осях показываются наблюдаемые частоты, классический закон f(r)=c/\allowbreak{}r и подобранная степенная модель f(r)=c/\allowbreak{}r\textasciicircum{}s. Последняя не называется законом Мандельброта: сдвиг ранга не подбирается.\par
+\section{Исходный код и алгоритм}
+zipf.cpp вызывает подсчёт, сортировку и формирование JSON/\allowbreak{}SVG. frequency\_\allowbreak{}table.h — собственная хеш-таблица частот; frequency\_\allowbreak{}sort.h — merge sort; fitting.h — линейная регрессия log(f) на log(r); plot.h — SVG. Подсчёт в среднем O(T), сортировка O(V log V), память O(V), где T — токены, V — словарь. Тексты читаются по одному документу, но словарь всех разных слов остаётся в памяти.\par
+\section{Журнал выполнения}
+Добавлены полный SVG и график выбранной выборки в интерфейсе /\allowbreak{}plot и /\allowbreak{}plot?documents=N. Полный результат не пересчитывается при простом открытии страницы; малая выборка записывается в build/\allowbreak{}examples/\allowbreak{}zipf\_\allowbreak{}N.json/\allowbreak{}.svg. Команда и количество документов видны в выводе.\par
+\section{План тестирования}
+Сценарий validation/\allowbreak{}test\_\allowbreak{}plan.sh собирает программу и вызывает CLI. Каждый кейс отделён меткой [OK]; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой ./\allowbreak{}run.sh test. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Корпус из трёх контролируемых текстов содержит семь токенов: проверяются total\_\allowbreak{}tokens, формирование JSON и наличие SVG. Для полного прогона число токенов сопоставляется с токенизацией; должна совпасть величина 220 126 009.\par
+\section{Результаты}
+Полный корпус: 32 491 статья; 220 126 009 токенов; 790 598 разных слов; 390 826 встретились один раз (49.43\%). Время нового полного прогона: 14.750494 с. Классическая c=2.01106e+07; подобранная c=4.08822e+08, s=1.495921; log-MSE=0.057741. График приложен ниже и в SVG.\par
+\par\medskip\noindent\includegraphics[width=\textwidth]{lab05_graph.pdf}\par\medskip
+\section{Выводы}
+Степенной характер заметен, но научная лексика, имена частиц, числа и формулы дают отклонения. Хвост из редких токенов образует ступени; английские служебные слова доминируют в начале. Регрессия по всем терминам чувствительна к многочисленному хвосту, поэтому s не обязан равняться 1. Для оценки устойчивости стоит отдельно подбирать модель на средней части рангов. Мандельброт не реализован и является необязательным расширением.\par
+\section{Команды запуска}
+./\allowbreak{}build/\allowbreak{}ir zipf lab01\_\allowbreak{}corpus/\allowbreak{}data/\allowbreak{}native\_\allowbreak{}documents.tsv build/\allowbreak{}zipf.json build/\allowbreak{}zipf.svg\par
+\section{Использованные материалы и приложения}
+Условия: https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}toshunster/\allowbreak{}MAI-IR\par
+Шаблон: https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}toshunster/\allowbreak{}MAI-IR/\allowbreak{}tree/\allowbreak{}main/\allowbreak{}report\_\allowbreak{}pattern\par
+Приложение: исходные файлы проекта, Makefile, validation/\allowbreak{}test\_\allowbreak{}plan.sh и validation/\allowbreak{}cli\_\allowbreak{}test\_\allowbreak{}plan.txt.\par
+\end{document}

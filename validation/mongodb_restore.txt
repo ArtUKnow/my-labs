@@ -1,0 +1,18 @@
+make: `build/import_raw' is up to date.
+html_for_mongo.sqlite: OK
+Imported 5000 articles
+Imported 10000 articles
+Imported 15000 articles
+Imported 20000 articles
+Imported 25000 articles
+Imported 30000 articles
+processed: 32491
+stored articles: 32491
+collection: mai_labs.articles
+Verified and imported 5000 raw resources
+Verified and imported 10000 raw resources
+Verified and imported 15000 raw resources
+Verified and imported 20000 raw resources
+Verified and imported 25000 raw resources
+Verified and imported 30000 raw resources
+verified_imported_resources: 32491

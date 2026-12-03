@@ -1,0 +1,68 @@
+{
+  "documents": 32491,
+  "unique_body_sha256": 32491,
+  "unique_doi": 32491,
+  "minimum_whitespace_words": 2641,
+  "text_bytes": 1351842072,
+  "elapsed_seconds": 12.099942922592163,
+  "articles_below_3000_whitespace_words": [
+    {
+      "file": "scoap3_2434.txt.gz",
+      "words": 2923,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_3634.txt.gz",
+      "words": 2835,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_3642.txt.gz",
+      "words": 2711,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_3866.txt.gz",
+      "words": 2879,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_4599.txt.gz",
+      "words": 2692,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_5269.txt.gz",
+      "words": 2641,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_11142.txt.gz",
+      "words": 2807,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_12924.txt.gz",
+      "words": 2971,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_13015.txt.gz",
+      "words": 2833,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_14902.txt.gz",
+      "words": 2918,
+      "duplicate": false
+    },
+    {
+      "file": "scoap3_17557.txt.gz",
+      "words": 2652,
+      "duplicate": false
+    }
+  ],
+  "meets_several_thousand_words": true,
+  "group_uniqueness": "Confirmed by user with teacher",
+  "multiple_sources": "11 journals via SCOAP3 approved by teacher, confirmed by user"
+}

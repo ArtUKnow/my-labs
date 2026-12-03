@@ -1,0 +1,15 @@
+{
+  "implementation":"C++ without STL",
+  "documents":32491,
+  "raw_bytes":15621887529,
+  "text_bytes":1351842072,
+  "stored_bytes":426017500,
+  "words":226476341,
+  "avg_raw_bytes":480806.609,
+  "avg_text_bytes":41606.663,
+  "avg_words":6970.433,
+ "text_words_ascii_whitespace":226476341,
+ "minimum_text_words_ascii_whitespace":2641,
+ "avg_text_words_ascii_whitespace":6970.433074,
+ "source_manifest_words":200765473
+}

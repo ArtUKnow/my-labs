@@ -27,3 +27,11 @@ test-stemmer: build/ir
 	./build/ir test-stemmer
 clean:
 	rm -f build/ir
+
+build/import_raw: tools/import_raw.cpp
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Wno-deprecated-declarations $< -o $@ $(LIBS) -lsqlite3
+
+build/extract_text: tools/extract_text.cpp
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -I$(shell xcrun --show-sdk-path 2>/dev/null)/usr/include/libxml2 $(shell pkg-config --cflags libxml-2.0) $< -o $@ $(shell pkg-config --libs libxml-2.0)
