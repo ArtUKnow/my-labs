@@ -2,6 +2,7 @@
 static uint64_t ir_corpus_limit = 0;
 #include "../common/text.h"
 #include "../common/text_support.h"
+#include "text_input.h"
 
 namespace {
 #include "statistics.h"
@@ -12,17 +13,9 @@ void print_token(const char *t, size_t n, void *) {
 }
 int ir_tokenizer_main(int argc, char **argv) {
     if (argc == 1 && !strcmp(argv[0], "tokenize")) {
-        Buffer input;
-        char bytes[65536];
-        size_t n;
-        while ((n = fread(bytes, 1, sizeof(bytes), stdin)))
-            input.append(bytes, n);
-        if (ferror(stdin)) {
-            perror("stdin");
+        std::vector<char> text;
+        if (!ir_tokenizer_read(stdin, text))
             return 1;
-        }
-        const char *input_bytes = input.data ? input.data : "";
-        const std::vector<char> text(input_bytes, input_bytes + input.size);
         ir_tokenize(text, print_token, NULL);
         return ferror(stdout) ? 1 : 0;
     }

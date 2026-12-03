@@ -1,0 +1,20 @@
+[
+  {
+    "case": "empty",
+    "input_bytes": 0,
+    "output_bytes": 0,
+    "exact_match": true
+  },
+  {
+    "case": "chunk-boundary",
+    "input_bytes": 165537,
+    "output_bytes": 165536,
+    "exact_match": true
+  },
+  {
+    "case": "long-token",
+    "input_bytes": 70000,
+    "output_bytes": 70001,
+    "exact_match": true
+  }
+]

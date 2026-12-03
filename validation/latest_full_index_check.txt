@@ -5,7 +5,7 @@ indexed 15000 documents
 indexed 20000 documents
 indexed 25000 documents
 indexed 30000 documents
-built 32491 documents, 756775 terms, 33239364 postings in 24.073 seconds
+built 32491 documents, 756775 terms, 33239364 postings in 29.984 seconds
 [OK] MongoDB corpus: identical dictionary.bin
 [OK] MongoDB corpus: identical postings.bin
 [OK] MongoDB corpus: identical documents.bin

@@ -55,22 +55,21 @@ bool corpus(const char *manifest, Stats &stats) {
     if (ir_mongo_uri(manifest)) {
         IrMongoCorpus reader(manifest, ir_corpus_limit);
         IrArticle article;
+        std::vector<char> text;
         while (reader.next(article)) {
-            size_t size = 0;
-            char *body = ir_article_text(article, size);
-            if (!body)
+            if (!ir_tokenizer_read_article(article, text))
                 return false;
             uint64_t before = stats.tokens;
             double begin = now();
-            ir_tokenize(std::vector<char>(body, body + size), stats_token, &stats);
+            ir_tokenize(text, stats_token, &stats);
             double seconds = now() - begin;
-            free(body);
             if (stats.documents == stats.cap) {
                 stats.cap = stats.cap ? stats.cap * 2 : 128;
                 stats.points = (Point *)checked(realloc(stats.points, stats.cap * sizeof(Point)));
             }
-            stats.points[stats.documents++] = Point{(uint64_t)size, stats.tokens - before, seconds};
-            stats.bytes += size;
+            stats.points[stats.documents++] =
+                Point{(uint64_t)text.size(), stats.tokens - before, seconds};
+            stats.bytes += text.size();
         }
         return reader.good() && stats.documents > 0;
     }
@@ -89,7 +88,7 @@ bool corpus(const char *manifest, Stats &stats) {
         fclose(f);
         return false;
     }
-    Buffer text;
+    std::vector<char> text;
     while ((n = getline(&line, &length, f)) >= 0) {
         char *first = strchr(line, '\t');
         char *second = first ? strchr(first + 1, '\t') : NULL;
@@ -100,23 +99,22 @@ bool corpus(const char *manifest, Stats &stats) {
             return false;
         }
         *second = 0;
-        if (!read_document(first + 1, text)) {
+        if (!ir_tokenizer_read_document(first + 1, text)) {
             free(line);
             fclose(f);
             return false;
         }
         uint64_t before = stats.tokens;
         double begin = now();
-        const char *bytes = text.data ? text.data : "";
-        ir_tokenize(std::vector<char>(bytes, bytes + text.size), stats_token, &stats);
+        ir_tokenize(text, stats_token, &stats);
         double seconds = now() - begin;
         if (stats.documents == stats.cap) {
             stats.cap = stats.cap ? stats.cap * 2 : 128;
             stats.points = (Point *)checked(realloc(stats.points, stats.cap * sizeof(Point)));
         }
         stats.points[stats.documents++] =
-            Point{(uint64_t)text.size, stats.tokens - before, seconds};
-        stats.bytes += text.size;
+            Point{(uint64_t)text.size(), stats.tokens - before, seconds};
+        stats.bytes += text.size();
         if (stats.documents % 5000 == 0)
             fprintf(stderr, "text documents: %llu\n", (unsigned long long)stats.documents);
     }

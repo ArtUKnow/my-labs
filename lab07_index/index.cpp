@@ -1,4 +1,5 @@
 #include "index.h"
+#include "../lab03_tokenizer/text_input.h"
 #include "mongo_corpus.h"
 #include "text.h"
 #include <errno.h>
@@ -68,6 +69,7 @@ int ir_index_main(int argc, char **argv) {
     uint64_t input_bytes = 0;
     struct timespec started, finished;
     clock_gettime(CLOCK_MONOTONIC, &started);
+    std::vector<char> text;
     while (mongo ? reader->next(article) : (n = getline(&line, &capacity, manifest)) >= 0) {
         char *url = NULL, *title = NULL, *journal = NULL, *path = NULL;
         if (!mongo) {
@@ -96,13 +98,12 @@ int ir_index_main(int argc, char **argv) {
         put_string(docs, title);
         put_string(docs, url);
         put_string(docs, journal);
-        size_t length = 0;
-        char *text = mongo ? ir_article_text(article, length) : read_gzip(path, length);
-        if (!text)
-            stop_with_error("cannot read MongoDB article");
-        input_bytes += length;
-        ir_tokenize(std::vector<char>(text, text + length), add_token, &context);
-        free(text);
+        bool loaded = mongo ? ir_tokenizer_read_article(article, text)
+                            : ir_tokenizer_read_document(path, text);
+        if (!loaded)
+            stop_with_error("cannot read corpus document");
+        input_bytes += text.size();
+        ir_tokenize(text, add_token, &context);
         ++context.doc;
         if (context.block_tokens >= limit) {
             write_block(map, argv[2], blocks++);

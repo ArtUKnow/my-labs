@@ -2,6 +2,7 @@
 static uint64_t ir_corpus_limit = 0;
 #include "../common/text.h"
 #include "../common/text_support.h"
+#include "../lab03_tokenizer/text_input.h"
 
 namespace {
 #include "frequency_table.h"

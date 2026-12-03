@@ -15,27 +15,6 @@ inline void add_token(const char *token, size_t n, void *state) {
     ++c.tokens;
     ++c.block_tokens;
 }
-inline char *read_gzip(const char *path, size_t &length) {
-    gzFile f = gzopen(path, "rb");
-    if (!f)
-        stop_with_error("cannot open corpus document");
-    Array<char> b;
-    char chunk[65536];
-    int n;
-    while ((n = gzread(f, chunk, sizeof chunk)) > 0) {
-        for (int i = 0; i < n; ++i)
-            b.add(chunk[i]);
-    }
-    if (n < 0) {
-        gzclose(f);
-        stop_with_error("cannot decompress corpus document");
-    }
-    if (gzclose(f) != Z_OK)
-        stop_with_error("cannot close gzip document");
-    length = b.length;
-    char *result = duplicate(b.items, b.length);
-    return result;
-}
 inline char *field(char *&cursor) {
     if (!cursor)
         return 0;

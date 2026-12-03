@@ -1,0 +1,23 @@
+{
+  "course": "https://github.com/toshunster/MAI-IR",
+  "stl_scope": "tokenization and its statistics only; own index/search structures retained",
+  "input": "vector<char>; MongoDB gzip decompressed directly; input vector reused across documents",
+  "current_token": "vector<char>; callback borrows null-terminated bytes only during invocation; length excludes terminator",
+  "tests": 29,
+  "full_corpus": {
+    "documents": 32491,
+    "tokens": 220126009,
+    "avg_token_length": 4.803063,
+    "input_bytes": 1351842072,
+    "time_seconds": 6.756846,
+    "wall_time_seconds": 8.680122,
+    "kb_per_second": 195380.843875
+  },
+  "semantic_statistics_unchanged": true,
+  "full_index_identical_files": [
+    "dictionary.bin",
+    "postings.bin",
+    "documents.bin",
+    "meta.bin"
+  ]
+}

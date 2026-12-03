@@ -1,26 +1,21 @@
+#include "../common/mongo_corpus.h"
 #include "text.h"
+#include "text_input.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <zlib.h>
 
 namespace {
 int total = 0, failed = 0;
 void save_token(const char *text, size_t size, void *state) {
-    char **result = (char **)state;
-    size_t length = strlen(*result);
-    char *memory = (char *)realloc(*result, length + size + 2);
-    if (!memory)
-        abort();
-    *result = memory;
-    if (length)
-        memory[length++] = ' ';
-    memcpy(memory + length, text, size);
-    memory[length + size] = 0;
+    std::vector<char> &result = *(std::vector<char> *)state;
+    if (!result.empty())
+        result.push_back(' ');
+    result.insert(result.end(), text, text + size);
 }
-char *tokenize_string(const char *input, size_t length) {
-    char *result = (char *)calloc(1, 1);
-    if (!result)
-        abort();
+std::vector<char> tokenize_string(const char *input, size_t length) {
+    std::vector<char> result;
     const std::vector<char> text(input, input + length);
     ir_tokenize(text, save_token, &result);
     return result;
@@ -63,8 +58,9 @@ void show_string(const char *value, size_t length) {
     putchar('"');
 }
 void check_tokens(const char *input, const char *expected, const char *name, size_t length) {
-    char *actual = tokenize_string(input, length);
-    bool good = !strcmp(actual, expected);
+    std::vector<char> actual = tokenize_string(input, length);
+    const std::vector<char> expected_bytes(expected, expected + strlen(expected));
+    bool good = actual == expected_bytes;
     ++total;
     if (!good)
         ++failed;
@@ -73,12 +69,44 @@ void check_tokens(const char *input, const char *expected, const char *name, siz
     printf("\n    Ожидалось: ");
     show_string(expected, strlen(expected));
     printf("\n    Получено: ");
-    show_string(actual, strlen(actual));
+    show_string(actual.data(), actual.size());
     putchar('\n');
-    free(actual);
 }
 void check_tokens(const char *input, const char *expected, const char *name) {
     check_tokens(input, expected, name, strlen(input));
+}
+std::vector<char> gzip_text(const char *input, size_t size) {
+    z_stream stream = {};
+    if (deflateInit2(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 31, 8, Z_DEFAULT_STRATEGY) != Z_OK)
+        abort();
+    std::vector<char> result(deflateBound(&stream, size));
+    stream.next_in = (Bytef *)input;
+    stream.avail_in = (uInt)size;
+    stream.next_out = (Bytef *)result.data();
+    stream.avail_out = (uInt)result.size();
+    if (deflate(&stream, Z_FINISH) != Z_STREAM_END)
+        abort();
+    result.resize(stream.total_out);
+    deflateEnd(&stream);
+    return result;
+}
+void check_article(const std::vector<char> &gzip, const char *expected, size_t size,
+                   bool expected_success, const char *name) {
+    IrArticle article = {};
+    article.gzip = (const unsigned char *)gzip.data();
+    article.gzip_size = gzip.size();
+    std::vector<char> actual = {'o', 'l', 'd'};
+    bool success = ir_tokenizer_read_article(article, actual);
+    bool good =
+        success == expected_success && actual == std::vector<char>(expected, expected + size);
+    ++total;
+    if (!good)
+        ++failed;
+    printf("  [%s] %s\n    Ожидалось: ", good ? "OK" : "ОШИБКА", name);
+    show_string(expected, size);
+    printf("; чтение: %s\n    Получено: ", expected_success ? "успех" : "ошибка");
+    show_string(actual.data(), actual.size());
+    printf("; чтение: %s\n", success ? "успех" : "ошибка");
 }
 }
 
@@ -125,17 +153,32 @@ int ir_tokenizer_tests() {
     check_tokens(long_word, long_word, "Длинный токен не обрезается");
     const std::vector<char> vector_input = {'H', 'I', ' ', char(0), 'X'};
     const std::vector<char> vector_before = vector_input;
-    char *vector_result = (char *)calloc(1, 1);
-    if (!vector_result)
-        abort();
+    std::vector<char> vector_result;
     ir_tokenize(vector_input, save_token, &vector_result);
-    bool vector_ok = !strcmp(vector_result, "hi x") && vector_input == vector_before;
+    const std::vector<char> expected_vector = {'h', 'i', ' ', 'x'};
+    bool vector_ok = vector_result == expected_vector && vector_input == vector_before;
     ++total;
     if (!vector_ok)
         ++failed;
     printf("  [%s] vector<char>: без завершающего нуля, с внутренним нулём, вход не изменён\n",
            vector_ok ? "OK" : "ОШИБКА");
-    free(vector_result);
+    printf("    Вход: ");
+    show_string(vector_input.data(), vector_input.size());
+    printf("\n    Ожидалось: \"hi x\"\n    Получено: ");
+    show_string(vector_result.data(), vector_result.size());
+    putchar('\n');
+    std::vector<char> gzip = gzip_text("A\0B", 3);
+    check_article(gzip, "A\0B", 3, true, "gzip распаковывается в vector<char> с внутренним нулём");
+    gzip[gzip.size() - 8] ^= 1;
+    check_article(gzip, "", 0, false, "Ошибка CRC отклоняется, неполный текст не возвращается");
+    gzip = gzip_text("Hello", 5);
+    gzip.pop_back();
+    check_article(gzip, "", 0, false, "Оборванный gzip отклоняется");
+    gzip = gzip_text("Hello", 5);
+    gzip.push_back('x');
+    check_article(gzip, "", 0, false, "Лишние байты после gzip отклоняются");
+    gzip = gzip_text("", 0);
+    check_article(gzip, "", 0, true, "Пустой gzip даёт пустой вектор");
     printf("Итого: %d; успешно: %d; ошибок: %d\n", total, total - failed, failed);
     return failed ? 1 : 0;
 }

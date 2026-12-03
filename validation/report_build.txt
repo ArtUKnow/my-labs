@@ -28,7 +28,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 40--40
 []|\T2B/cmr/m/n/12 Progress of Theoretical and
 [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 184482 bytes).
+Output written on report.pdf (8 pages, 184494 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -60,7 +60,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 40--40
 []|\T2B/cmr/m/n/12 Progress of Theoretical and
 [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 184482 bytes).
+Output written on report.pdf (8 pages, 184494 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -86,7 +86,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 200659 bytes).
+Output written on report.pdf (8 pages, 200693 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -112,7 +112,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 200659 bytes).
+Output written on report.pdf (8 pages, 200693 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -138,7 +138,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4] [5 <./lab03_graph.pdf>]) (./src/thinks.tex [6 <./figures/launch.png (PNG copy)>]) [7] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [8] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (9 pages, 264749 bytes).
+Output written on report.pdf (9 pages, 2901019 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -164,7 +164,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4] [5 <./lab03_graph.pdf>]) (./src/thinks.tex [6 <./figures/launch.png (PNG copy)>]) [7] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [8] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (9 pages, 264749 bytes).
+Output written on report.pdf (9 pages, 2901019 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -193,7 +193,7 @@ Underfull \hbox (badness 3138) in paragraph at lines 40--40
 []\T2B/cmr/m/n/12 ./build/ir build mongodb://127.0.0.1:27017/mai_labs build/evaluation_index stem
 ) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 163000 bytes).
+Output written on report.pdf (8 pages, 163022 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -222,7 +222,7 @@ Underfull \hbox (badness 3138) in paragraph at lines 40--40
 []\T2B/cmr/m/n/12 ./build/ir build mongodb://127.0.0.1:27017/mai_labs build/evaluation_index stem
 ) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 163000 bytes).
+Output written on report.pdf (8 pages, 163022 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -248,7 +248,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4] [5 <./lab05_graph.pdf>]) (./src/thinks.tex [6 <./figures/launch.png (PNG copy)>]) [7] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [8] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (9 pages, 243025 bytes).
+Output written on report.pdf (9 pages, 243175 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -274,7 +274,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has b
 l.33 \input{src/problem}
                          [1] (./src/src.tex [2] [3] [4] [5 <./lab05_graph.pdf>]) (./src/thinks.tex [6 <./figures/launch.png (PNG copy)>]) [7] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [8] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (9 pages, 243025 bytes).
+Output written on report.pdf (9 pages, 243175 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -303,7 +303,7 @@ Underfull \hbox (badness 5817) in paragraph at lines 18--18
 []\T2B/cmr/m/n/12 index_io.h ��-��-��-��-�� ���-�� � ����-�� � ���-�����-��� ��-���-��� ���-��-��.
 [3] [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 203331 bytes).
+Output written on report.pdf (8 pages, 203498 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -332,7 +332,7 @@ Underfull \hbox (badness 5817) in paragraph at lines 18--18
 []\T2B/cmr/m/n/12 index_io.h ��-��-��-��-�� ���-�� � ����-�� � ���-�����-��� ��-���-��� ���-��-��.
 [3] [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 203331 bytes).
+Output written on report.pdf (8 pages, 203498 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -361,7 +361,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 33--33
 \T2B/cmr/m/n/12 || hole)) || (neutrino
 [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 171583 bytes).
+Output written on report.pdf (8 pages, 171612 bytes).
 Transcript written on report.log.
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex)
  restricted \write18 enabled.
@@ -390,5 +390,5 @@ Underfull \hbox (badness 10000) in paragraph at lines 33--33
 \T2B/cmr/m/n/12 || hole)) || (neutrino
 [4]) (./src/thinks.tex [5 <./figures/launch.png (PNG copy)>]) [6] (./src/literature.tex (/Users/alexganyak/Library/TinyTeX/texmf-dist/tex/latex/cyrillic/t2bcmtt.fd)) [7] (./report.aux) )
 (see the transcript file for additional information)</Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfbx1728.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></Users/alexganyak/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on report.pdf (8 pages, 171583 bytes).
+Output written on report.pdf (8 pages, 171612 bytes).
 Transcript written on report.log.
