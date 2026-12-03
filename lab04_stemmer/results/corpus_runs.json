@@ -1,5 +1,0 @@
-{
-  "status": "historical_superseded",
-  "reason": "Historical evaluation had 32494 documents; use reproducible evaluation_raw/stem/lemma.json on current 32491 document corpus.",
-  "historical_documents": 32494
-}

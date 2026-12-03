@@ -12,6 +12,24 @@ inline void add_token(const char *token, size_t n, void *state) {
     if (*word)
         c.map->add(word, c.doc);
     free(word);
+    if (c.mode && memchr(token, '-', n)) {
+        char *parts = duplicate(token, n);
+        char *start = parts;
+        while (*start) {
+            char *end = strchr(start, '-');
+            if (end)
+                *end = 0;
+            char *part = normalize_word(start, strlen(start), c.mode);
+            if (*part)
+                c.map->add(part, c.doc);
+            free(part);
+            ++c.block_tokens;
+            if (!end)
+                break;
+            start = end + 1;
+        }
+        free(parts);
+    }
     ++c.tokens;
     ++c.block_tokens;
 }

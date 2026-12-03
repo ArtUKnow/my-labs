@@ -1,45 +1,46 @@
 {
-  "implementation": "C++ without STL",
+  "implementation": "C++17; own search structures; vector<char> used only for tokenization",
   "index_documents": 32491,
-  "startup_including_process_ms": 112.03537499932281,
+  "startup_including_process_ms": 110.52449999988312,
   "repeats": 7,
   "cache": "one warmup per query, then seven repetitions in one process",
-  "timing_scope": "C++ lexing, normalization, posting reads and Boolean operations; JSON output and process startup excluded from per-query time",
+  "timing_scope": "lexing, normalization including compound fallback, posting reads, Boolean operations and title ranking; JSON and process startup excluded",
+  "order": "relevance",
   "cases": [
     {
       "query": "dark matter",
-      "documents": 8439,
-      "median_ms": 0.541,
-      "min_ms": 0.498,
-      "max_ms": 0.604
+      "documents": 8571,
+      "median_ms": 11.438,
+      "min_ms": 10.635,
+      "max_ms": 12.58
     },
     {
       "query": "(neutrino || quark) mass",
-      "documents": 17913,
-      "median_ms": 1.016,
-      "min_ms": 0.962,
-      "max_ms": 1.114
+      "documents": 18514,
+      "median_ms": 26.722,
+      "min_ms": 26.531,
+      "max_ms": 27.029
     },
     {
       "query": "higgs !boson",
-      "documents": 1575,
-      "median_ms": 0.568,
-      "min_ms": 0.551,
-      "max_ms": 0.652
+      "documents": 1669,
+      "median_ms": 2.655,
+      "min_ms": 2.461,
+      "max_ms": 2.889
     },
     {
       "query": "((dark || black) (matter || hole)) || (neutrino !electron)",
-      "documents": 15679,
-      "median_ms": 1.608,
-      "min_ms": 1.545,
-      "max_ms": 1.638
+      "documents": 15865,
+      "median_ms": 23.331,
+      "min_ms": 22.91,
+      "max_ms": 25.219
     },
     {
       "query": "(the || a || and) !(particle || field)",
-      "documents": 1088,
-      "median_ms": 2.963,
-      "min_ms": 2.938,
-      "max_ms": 3.016
+      "documents": 948,
+      "median_ms": 4.637,
+      "min_ms": 4.387,
+      "max_ms": 5.134
     }
   ]
 }

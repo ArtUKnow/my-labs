@@ -14,19 +14,30 @@ namespace {
 #include "../lab07_index/normalization.h"
 #include "../lab07_index/index_reader.h"
 #include "query_parser.h"
+#include "result_order.h"
 }
 
 int ir_search_main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "usage: search INDEX_DIR [--json] [--offset N] [--limit N]\n");
+        fprintf(
+            stderr,
+            "usage: search INDEX_DIR [--json] [--order relevance|id] [--offset N] [--limit N]\n");
         return 2;
     }
     bool json = false;
+    bool relevance_order = true;
     uint64_t offset = 0, limit = UINT64_MAX;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--json"))
             json = true;
-        else if ((!strcmp(argv[i], "--offset") || !strcmp(argv[i], "--limit")) && i + 1 < argc) {
+        else if (!strcmp(argv[i], "--order") && i + 1 < argc) {
+            const char *order = argv[++i];
+            if (strcmp(order, "id") && strcmp(order, "relevance")) {
+                fprintf(stderr, "invalid result order\n");
+                return 2;
+            }
+            relevance_order = !strcmp(order, "relevance");
+        } else if ((!strcmp(argv[i], "--offset") || !strcmp(argv[i], "--limit")) && i + 1 < argc) {
             bool off = !strcmp(argv[i], "--offset");
             char *end = 0;
             const char *value = argv[++i];
@@ -73,6 +84,8 @@ int ir_search_main(int argc, char **argv) {
             } else
                 fprintf(stderr, "query error: %s\n", error);
         } else {
+            if (relevance_order)
+                order_results(index, tokens, *results);
             clock_gettime(CLOCK_MONOTONIC, &query_finished);
             double elapsed_ms = (query_finished.tv_sec - query_started.tv_sec) * 1000.0 +
                                 (query_finished.tv_nsec - query_started.tv_nsec) / 1000000.0;

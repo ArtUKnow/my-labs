@@ -23,7 +23,7 @@ void gzip_text(const char *path, const char *text) {
     }
 }
 char *search_capture(const char *directory, const char *queries, int &status,
-                     const char *offset = 0, const char *limit = 0) {
+                     const char *offset = 0, const char *limit = 0, const char *order = 0) {
     FILE *input = tmpfile();
     FILE *output = tmpfile();
     if (!input || !output) {
@@ -37,7 +37,7 @@ char *search_capture(const char *directory, const char *queries, int &status,
     dup2(fileno(input), STDIN_FILENO);
     dup2(fileno(output), STDOUT_FILENO);
     clearerr(stdin);
-    char *args[8] = {(char *)"search", (char *)directory, (char *)"--json", 0, 0, 0, 0, 0};
+    char *args[10] = {(char *)"search", (char *)directory, (char *)"--json"};
     int count = 3;
     if (offset) {
         args[count++] = (char *)"--offset";
@@ -46,6 +46,10 @@ char *search_capture(const char *directory, const char *queries, int &status,
     if (limit) {
         args[count++] = (char *)"--limit";
         args[count++] = (char *)limit;
+    }
+    if (order) {
+        args[count++] = (char *)"--order";
+        args[count++] = (char *)order;
     }
     status = ir_search_main(count, args);
     fflush(stdout);
@@ -134,6 +138,40 @@ int ir_index_tests() {
     expect(ir_index_main(5, args) == 0, "build lemma index with lengthening exceptions");
     check_query(directory, "have\n", "\"ids\":[3]");
     check_query(directory, "ребенок\n", "\"ids\":[3]");
+    f = fopen(manifest, "w");
+    expect(f != 0, "normalization fixture manifest");
+    if (!f)
+        return 1;
+    fputs("id\tpath\turl\ttitle\tjournal\n", f);
+    const char *form_texts[] = {"study run red-blue", "studies running red blue", "red", "blue"};
+    const char *form_titles[] = {"Overview", "Study run", "Excluded", "Red blue"};
+    for (unsigned i = 0; i < 4; ++i) {
+        char path[4096];
+        snprintf(path, sizeof path, "%s/doc%u.txt.gz", root, i);
+        gzip_text(path, form_texts[i]);
+        fprintf(f, "%u\t%s\thttps://example.test/%u\t%s\tTest journal\n", i, path, i,
+                form_titles[i]);
+    }
+    fclose(f);
+    args[3] = (char *)"raw";
+    expect(ir_index_main(5, args) == 0, "build exact-form control index");
+    check_query(directory, "red-blue\n", "\"ids\":[0]");
+    check_query(directory, "study || studies\n", "\"ids\":[1,0]");
+    args[3] = (char *)"stem";
+    expect(ir_index_main(5, args) == 0, "build corrected normalized index");
+    check_query(directory, "study run\n", "\"ids\":[1,0]");
+    check_query(directory, "red-blue\n", "\"ids\":[0,1]");
+    check_query(directory, "!study\n", "\"ids\":[2,3]");
+    t = search_capture(directory, "study run\n", status, 0, 0, "id");
+    expect(status == 0 && t && strstr(t, "\"ids\":[0,1]"), "explicit ID order for diagnostics");
+    free(t);
+    t = search_capture(directory, "study run\n", status, "0", "1");
+    expect(status == 0 && t && strstr(t, "\"count\":2") && strstr(t, "\"ids\":[1]"),
+           "first ranked page preserves count");
+    free(t);
+    t = search_capture(directory, "study run\n", status, "1", "1");
+    expect(status == 0 && t && strstr(t, "\"ids\":[0]"), "second page follows relevance order");
+    free(t);
     const char *names[] = {"dictionary.bin", "postings.bin", "documents.bin", "meta.bin",
                            "stats.json"};
     for (unsigned i = 0; i < 5; ++i) {

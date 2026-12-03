@@ -1,5 +1,6 @@
 #ifndef IR_LAB07_INDEX_INDEX_READER_H
 #define IR_LAB07_INDEX_INDEX_READER_H
+#include "posting_operations.h"
 struct DictionaryEntry {
     char *word;
     uint32_t frequency;
@@ -64,7 +65,7 @@ struct Index {
         if (postings)
             close_file(postings);
     }
-    Array<uint32_t> *find(const char *token) {
+    Array<uint32_t> *find_word(const char *token) {
         char *word = normalize_word(token, strlen(token), mode);
         size_t lo = 0, hi = dictionary.length;
         while (lo < hi) {
@@ -91,7 +92,26 @@ struct Index {
         free(word);
         return result;
     }
+    Array<uint32_t> *find(const char *token) {
+        Array<uint32_t> *result = find_word(token);
+        if (!mode || !strchr(token, '-'))
+            return result;
+        char *parts = duplicate(token, strlen(token));
+        Array<uint32_t> *together = NULL;
+        char *start = parts;
+        while (*start) {
+            char *end = strchr(start, '-');
+            if (end)
+                *end = 0;
+            Array<uint32_t> *part = find_word(start);
+            together = together ? combine(together, part, AND) : part;
+            if (!end)
+                break;
+            start = end + 1;
+        }
+        free(parts);
+        return together ? combine(result, together, OR) : result;
+    }
 };
-enum Kind { TERM, AND, OR, NOT, LEFT, RIGHT, END };
 
 #endif

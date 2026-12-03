@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <signal.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -70,9 +71,9 @@ bool allowed_source(const char *file) {
     if (second && (strncmp(tail, "sql/", 4) || strchr(second + 1, '/') || second[1] == '.')) return false;
     return true;
 }
-bool read_file(const char *file, Text &body, size_t limit) {
+bool read_file(const char *file, Text &body, size_t limit, const char *allowed_root = ".") {
     char root[PATH_MAX], full[PATH_MAX];
-    if (!realpath(".", root) || !realpath(file, full)) return false;
+    if (!realpath(allowed_root, root) || !realpath(file, full)) return false;
     size_t root_length = strlen(root);
     if (strncmp(root, full, root_length) || full[root_length] != '/') return false;
     struct stat info;
@@ -171,20 +172,34 @@ bool dashboard_route(const char *path, const char *parameters, Text &body, const
     }
     if (!strcmp(path, "/report") || !strcmp(path, "/guide")) {
         char file[PATH_MAX]; bool docx = false;
-        if (!strcmp(path, "/guide")) snprintf(file, sizeof file, "reports/Защита_за_час.pdf");
+        const char *reports = getenv("IR_REPORTS_DIR");
+        if (!reports || !*reports) reports = "../my_labs_materials/reports";
+        int length;
+        if (!strcmp(path, "/guide")) length = snprintf(file, sizeof file, "%s/Защита_за_час.pdf", reports);
         else {
             int lab = read_lab(parameters); Text format;
             if (lab < 0 || !parameter(parameters, "format", format) || (strcmp(format.data, "pdf") && strcmp(format.data, "docx"))) { status = 400; body.add("Некорректный отчёт"); return true; }
-            docx = !strcmp(format.data, "docx"); snprintf(file, sizeof file, "reports/lab%02d.%s", lab, format.data);
+            docx = !strcmp(format.data, "docx"); length = snprintf(file, sizeof file, "%s/lab%02d.%s", reports, lab, format.data);
         }
+        if (length < 0 || (size_t)length >= sizeof file) { status = 500; content_type = "text/plain; charset=utf-8"; body.add("Слишком длинный путь к отчётам"); return true; }
         content_type = docx ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf";
-        if (!read_file(file, body, 20 * 1024 * 1024)) { status = 404; content_type = "text/plain; charset=utf-8"; body.add("Документ не найден"); }
+        if (!read_file(file, body, 20 * 1024 * 1024, reports)) { status = 404; content_type = "text/plain; charset=utf-8"; body.add("Документ не найден"); }
         return true;
     }
     return false;
 }
 int dashboard_tests() {
     int errors = 0;
+    char directory[] = "/tmp/ir-report-file-XXXXXX";
+    if (!mkdtemp(directory)) return 1;
+    char external_file[PATH_MAX]; snprintf(external_file, sizeof external_file, "%s/sample.bin", directory);
+    FILE *fixture = fopen(external_file, "wb");
+    if (!fixture) { rmdir(directory); return 1; }
+    bool fixture_ok = fputs("sample", fixture) >= 0;
+    if (fclose(fixture)) fixture_ok = false;
+    Text allowed, denied, outside;
+    if (!fixture_ok || read_file(external_file, denied, 32) || !read_file(external_file, allowed, 32, directory) || allowed.size != 6 || read_file("main.cpp", outside, 2 * 1024 * 1024, directory)) ++errors;
+    remove(external_file); rmdir(directory);
     if (lab_index(6) >= 0 || lab_index(8) < 0 || read_lab("lab=6") >= 0 || read_lab("lab=3") != 3) ++errors;
     if (!allowed_source("lab03_tokenizer/tokenizer.cpp") || !allowed_source("lab02_crawler/sql/schema.sql") || allowed_source("../main.cpp") || allowed_source("/etc/passwd") || allowed_source("lab01_corpus/data/file.h") || allowed_source("lab06_quality/metrics.cpp")) ++errors;
     Text page; const char *type = "text/html; charset=utf-8"; int status = 200;

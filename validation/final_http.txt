@@ -1,1 +1,0 @@
-HTTP PASSED: 7 reports in 2 formats, 50-result pages, escaping, live MongoDB counts, sources, Zipf plot, selected corpus sizes and unit tests

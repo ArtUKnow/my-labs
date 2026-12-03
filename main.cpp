@@ -48,8 +48,16 @@ int main(int argc, char **argv) {
     if (!strcmp(command, "search"))
         return ir_search_main(argc - 1, argv + 1);
     if (!strcmp(command, "selftest")) {
-        int errors = ir_text_tests() + ir_index_tests() + ir_corpus_tests() + ir_crawler_tests() +
-                     ir_server_tests();
+        int errors = ir_text_tests();
+        fflush(stdout);
+        errors += ir_index_tests();
+        fflush(stdout);
+        errors += ir_corpus_tests();
+        fflush(stdout);
+        errors += ir_crawler_tests();
+        fflush(stdout);
+        errors += ir_server_tests();
+        fflush(stdout);
         fprintf(stderr, "native selftests: %s (%d failures)\n", errors ? "FAILED" : "OK", errors);
         return errors ? 1 : 0;
     }

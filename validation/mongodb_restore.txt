@@ -1,9 +1,0 @@
-make: `build/import_raw' is up to date.
-html_for_mongo.sqlite: OK
-Verified and imported 5000 raw resources
-Verified and imported 10000 raw resources
-Verified and imported 15000 raw resources
-Verified and imported 20000 raw resources
-Verified and imported 25000 raw resources
-Verified and imported 30000 raw resources
-verified_imported_resources: 32491

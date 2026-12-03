@@ -4,38 +4,34 @@
   "query_count": 44,
   "task": "known_item_title_retrieval",
   "k": 5,
-  "modes": [
-    {
-      "mode": "raw",
-      "task": "known_item_boolean_top5",
-      "k": 5,
+  "modes": {
+    "raw": {
+      "order": "relevance",
       "query_count": 44,
-      "avg_precision": 0.06818182,
-      "avg_recall": 0.34090909,
-      "avg_ndcg": 0.28391552,
-      "avg_err": 0.23200758
+      "avg_precision": 0.19545455,
+      "avg_recall": 0.97727273,
+      "avg_ndcg": 0.96888477,
+      "avg_err": 0.84517045
     },
-    {
-      "mode": "stem",
-      "task": "known_item_boolean_top5",
-      "k": 5,
+    "stem": {
+      "order": "relevance",
       "query_count": 44,
-      "avg_precision": 0.06818182,
-      "avg_recall": 0.34090909,
-      "avg_ndcg": 0.25844133,
-      "avg_err": 0.20284091
+      "avg_precision": 0.2,
+      "avg_recall": 1.0,
+      "avg_ndcg": 0.99161204,
+      "avg_err": 0.86505682
     },
-    {
-      "mode": "lemma",
-      "task": "known_item_boolean_top5",
-      "k": 5,
+    "lemma": {
+      "order": "relevance",
       "query_count": 44,
-      "avg_precision": 0.06818182,
-      "avg_recall": 0.34090909,
-      "avg_ndcg": 0.25844133,
-      "avg_err": 0.20284091
+      "avg_precision": 0.2,
+      "avg_recall": 1.0,
+      "avg_ndcg": 0.99161204,
+      "avg_err": 0.86505682
     }
-  ],
+  },
   "reproduction": "./validation/evaluate_stemming.sh",
-  "limitation": "44 known-item queries; one target per query; Boolean results sorted by document ID; not complete expert relevance judgments"
+  "limitation": "44 fixed known-item queries, one grade-3 target per query; exact title word match score 2, normalized match 1 in every mode; incomplete expert judgments",
+  "query_sha256": "a67bec83fe0310c90f0332d10c0300a7f712b3cb8bf7f410cf48e48b4db575e3",
+  "qrels_sha256": "3ee8c88394a9e23a449b6a58fb6dba0dd7959ced994c8b35db767b8079325b13"
 }

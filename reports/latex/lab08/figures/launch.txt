@@ -1,8 +1,0 @@
-$ make -j4
-make: Nothing to be done for `all'.
-
-$ printf '%s\n' 'dark matter' | ./build/ir search lab01_corpus/data/native_index --limit 3
-query: dark matter -> 8439 documents
-0	Higgs inflation from new Kähler potential	https://repo.scoap3.org/records/633
-3	Charged lepton mixing via heavy sterile neutrinos	https://repo.scoap3.org/records/637
-19	Two component Higgs-portal dark matter	https://repo.scoap3.org/records/662

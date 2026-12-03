@@ -1,2 +1,0 @@
-make: `build/extract_text' is up to date.
-make: `build/import_raw' is up to date.

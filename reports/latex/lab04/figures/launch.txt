@@ -1,8 +1,0 @@
-$ make -j4
-make: Nothing to be done for `all'.
-
-$ printf '%s\n' 'ракеты' 'машинами' 'PARTICLES' 'running' | ./build/ir stem
-ракет
-машин
-particle
-runn

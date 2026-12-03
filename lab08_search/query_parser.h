@@ -4,13 +4,14 @@ struct QueryWord {
     Kind kind;
     char *text;
     char bracket;
+    bool positive;
 };
 struct LexerContext {
     Array<QueryWord> *tokens;
 };
 inline void query_token(const char *t, size_t n, void *state) {
     LexerContext *c = (LexerContext *)state;
-    QueryWord l = {TERM, duplicate(t, n), 0};
+    QueryWord l = {TERM, duplicate(t, n), 0, false};
     c->tokens->add(l);
 }
 inline bool read_query_words(const char *s, Array<QueryWord> &tokens, const char *&error) {
@@ -21,7 +22,7 @@ inline bool read_query_words(const char *s, Array<QueryWord> &tokens, const char
             ++i;
             continue;
         }
-        QueryWord l = {END, 0, 0};
+        QueryWord l = {END, 0, 0, false};
         if (c == '&' || c == '|') {
             if (s[i + 1] != (char)c) {
                 error = "Use && for AND and || for OR";
@@ -52,43 +53,15 @@ inline bool read_query_words(const char *s, Array<QueryWord> &tokens, const char
     }
     return true;
 }
-inline Array<uint32_t> *combine(Array<uint32_t> *a, Array<uint32_t> *b, Kind operation) {
-    Array<uint32_t> *r = new Array<uint32_t>;
-    size_t i = 0, j = 0;
-    while (i < a->length && j < b->length) {
-        uint32_t x = a->items[i], y = b->items[j];
-        if (x == y) {
-            if (operation != NOT)
-                r->add(x);
-            ++i;
-            ++j;
-        } else if (x < y) {
-            if (operation == OR || operation == NOT)
-                r->add(x);
-            ++i;
-        } else {
-            if (operation == OR)
-                r->add(y);
-            ++j;
-        }
-    }
-    if (operation == OR || operation == NOT)
-        while (i < a->length)
-            r->add(a->items[i++]);
-    if (operation == OR)
-        while (j < b->length)
-            r->add(b->items[j++]);
-    delete a;
-    delete b;
-    return r;
-}
 struct Parser {
     Index &index;
     Array<QueryWord> &tokens;
     size_t position;
     unsigned depth;
+    bool negative;
     const char *error;
-    Parser(Index &i, Array<QueryWord> &t) : index(i), tokens(t), position(0), depth(0), error(0) {
+    Parser(Index &i, Array<QueryWord> &t)
+        : index(i), tokens(t), position(0), depth(0), negative(false), error(0) {
     }
     Kind peek() {
         return position < tokens.length ? tokens.items[position].kind : END;
@@ -107,6 +80,7 @@ struct Parser {
         }
         Array<uint32_t> *r = 0;
         if (peek() == TERM) {
+            tokens.items[position].positive = !negative;
             r = index.find(tokens.items[position++].text);
         } else if (peek() == LEFT) {
             char open = tokens.items[position++].bracket;
@@ -131,7 +105,9 @@ struct Parser {
                 return new Array<uint32_t>;
             }
             ++position;
+            negative = !negative;
             Array<uint32_t> *r = parse_not();
+            negative = !negative;
             --depth;
             return combine(all(), r, NOT);
         }

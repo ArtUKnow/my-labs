@@ -13,7 +13,8 @@ else
 fi
 PATH="$(dirname "$compiler"):$PATH"
 export PATH
+reports=${IR_REPORTS_DIR:-../my_labs_materials/reports}
 for number in 01 02 03 04 05 07 08; do
-    (cd "reports/latex/lab$number" && "$compiler" -interaction=nonstopmode -halt-on-error report.tex && "$compiler" -interaction=nonstopmode -halt-on-error report.tex)
-    cp "reports/latex/lab$number/report.pdf" "reports/lab$number.pdf"
+    (cd "$reports/latex/lab$number" && "$compiler" -interaction=nonstopmode -halt-on-error report.tex && "$compiler" -interaction=nonstopmode -halt-on-error report.tex)
+    cp "$reports/latex/lab$number/report.pdf" "$reports/lab$number.pdf"
 done
