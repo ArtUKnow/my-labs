@@ -57,7 +57,7 @@
       "lab": 3,
       "requirement": "Правила и неудачные случаи, количество/длина/время",
       "status": "Подтверждено",
-      "evidence": "Общий ir_tokenize; Unicode, дефисы, числа; 220126009 токенов; timing_points; график в отчёте"
+      "evidence": "Общий ir_tokenize; Unicode, дефисы, числа; 220126009 токенов; timing_points; график в отчёте; const vector<char>& input read directly, internal NUL and no terminator supported; input remains unchanged"
     },
     {
       "lab": 4,
@@ -105,7 +105,7 @@
       "lab": 0,
       "requirement": "Язык и структуры данных",
       "status": "Подтверждено по исходникам",
-      "evidence": "C++17, без STL в индексации/поиске; C-библиотеки ввода/HTTP/БД/сжатия разрешены обвязке"
+      "evidence": "C++17; std::vector<char> only as tokenizer input (explicitly allowed by course); indexes, sorting, posting lists and search data structures are implemented manually"
     },
     {
       "lab": 0,

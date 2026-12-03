@@ -21,7 +21,9 @@ int ir_tokenizer_main(int argc, char **argv) {
             perror("stdin");
             return 1;
         }
-        ir_tokenize(input.data ? input.data : "", input.size, print_token, NULL);
+        const char *input_bytes = input.data ? input.data : "";
+        const std::vector<char> text(input_bytes, input_bytes + input.size);
+        ir_tokenize(text, print_token, NULL);
         return ferror(stdout) ? 1 : 0;
     }
     if ((argc == 3 || argc == 4) && !strcmp(argv[0], "text-stats")) {

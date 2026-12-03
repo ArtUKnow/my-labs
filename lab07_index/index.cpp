@@ -101,7 +101,7 @@ int ir_index_main(int argc, char **argv) {
         if (!text)
             stop_with_error("cannot read MongoDB article");
         input_bytes += length;
-        ir_tokenize(text, length, add_token, &context);
+        ir_tokenize(std::vector<char>(text, text + length), add_token, &context);
         free(text);
         ++context.doc;
         if (context.block_tokens >= limit) {

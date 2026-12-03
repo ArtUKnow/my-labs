@@ -1,17 +1,18 @@
 #include "../common/text.h"
 #include "../common/text_support.h"
 
-void ir_tokenize(const char *text, size_t length, IrTokenCallback callback, void *context) {
+void ir_tokenize(const std::vector<char> &text, IrTokenCallback callback, void *context) {
+    const size_t length = text.size();
     Buffer token;
     size_t width;
     uint32_t previous = 0;
     for (size_t i = 0; i < length; i += width) {
-        uint32_t c = read_utf8(text + i, length - i, &width);
+        uint32_t c = read_utf8(text.data() + i, length - i, &width);
         bool keep = is_word(c);
         if (!keep && (c == '-' || c == '\'' || c == 0x2019 || c == '.' || c == ',') && token.size &&
             i + width < length) {
             size_t next_width;
-            uint32_t next = read_utf8(text + i + width, length - i - width, &next_width);
+            uint32_t next = read_utf8(text.data() + i + width, length - i - width, &next_width);
             keep =
                 is_word(next) && ((c != '.' && c != ',') || (is_digit(previous) && is_digit(next)));
         }

@@ -62,7 +62,7 @@ bool corpus(const char *manifest, Stats &stats) {
                 return false;
             uint64_t before = stats.tokens;
             double begin = now();
-            ir_tokenize(body, size, stats_token, &stats);
+            ir_tokenize(std::vector<char>(body, body + size), stats_token, &stats);
             double seconds = now() - begin;
             free(body);
             if (stats.documents == stats.cap) {
@@ -107,7 +107,8 @@ bool corpus(const char *manifest, Stats &stats) {
         }
         uint64_t before = stats.tokens;
         double begin = now();
-        ir_tokenize(text.data ? text.data : "", text.size, stats_token, &stats);
+        const char *bytes = text.data ? text.data : "";
+        ir_tokenize(std::vector<char>(bytes, bytes + text.size), stats_token, &stats);
         double seconds = now() - begin;
         if (stats.documents == stats.cap) {
             stats.cap = stats.cap ? stats.cap * 2 : 128;

@@ -1,8 +1,9 @@
 #ifndef IR_TEXT_H
 #define IR_TEXT_H
 #include <stddef.h>
+#include <vector>
 typedef void (*IrTokenCallback)(const char *, size_t, void *);
-void ir_tokenize(const char *text, size_t length, IrTokenCallback callback, void *context);
+void ir_tokenize(const std::vector<char> &text, IrTokenCallback callback, void *context);
 void ir_stem(char *token);
 
 void ir_lemma(char *token);
@@ -13,7 +14,7 @@ int ir_stem_main(int argc, char **argv);
 int ir_zipf_main(int argc, char **argv);
 int ir_text_main(int argc, char **argv);
 int ir_text_tests();
-int ir_evaluate_main(int argc,char **argv);
+int ir_evaluate_main(int argc, char **argv);
 int ir_tokenizer_tests();
 int ir_stemmer_tests();
 #endif

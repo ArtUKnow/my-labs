@@ -158,7 +158,7 @@ int tokenizer_demo() {
     const char *example = "Dark matter, частицы и Союз-2: 3.14 GeV!";
     printf("Разбиваем настоящий пример на токены:\n  %s\n\n", example);
     TokenCounter counter = {0};
-    ir_tokenize(example, strlen(example), print_token, &counter);
+    ir_tokenize(std::vector<char>(example, example + strlen(example)), print_token, &counter);
     printf("\n  Получено токенов: %zu\n", counter.count);
     const char *path = "lab03_tokenizer/results/stats.json";
     FileText stats(path);

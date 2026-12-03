@@ -45,7 +45,7 @@ inline bool read_query_words(const char *s, Array<QueryWord> &tokens, const char
             while (s[i] && (unsigned char)s[i] > 32 && !strchr("&|!()[]", s[i]))
                 ++i;
             LexerContext context = {&tokens};
-            ir_tokenize(s + start, i - start, query_token, &context);
+            ir_tokenize(std::vector<char>(s + start, s + i), query_token, &context);
             continue;
         }
         tokens.add(l);

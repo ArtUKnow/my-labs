@@ -59,7 +59,7 @@ bool corpus(const char *manifest, Stats &stats) {
                 return false;
             uint64_t before = stats.tokens;
             double begin = now();
-            ir_tokenize(body, size, stats_token, &stats);
+            ir_tokenize(std::vector<char>(body, body + size), stats_token, &stats);
             double seconds = now() - begin;
             free(body);
             if (stats.documents == stats.cap) {
@@ -104,7 +104,8 @@ bool corpus(const char *manifest, Stats &stats) {
         }
         uint64_t before = stats.tokens;
         double begin = now();
-        ir_tokenize(text.data ? text.data : "", text.size, stats_token, &stats);
+        const char *bytes = text.data ? text.data : "";
+        ir_tokenize(std::vector<char>(bytes, bytes + text.size), stats_token, &stats);
         double seconds = now() - begin;
         if (stats.documents == stats.cap) {
             stats.cap = stats.cap ? stats.cap * 2 : 128;
@@ -133,7 +134,8 @@ int write_stats(const char *output, const Stats &s, double elapsed) {
     for (size_t i = 0; i < s.documents; i++)
         token_time += s.points[i].seconds;
     fprintf(f,
-            "{\n  \"implementation\": \"C++ without STL\",\n  \"documents\": %llu,\n "
+            "{\n  \"implementation\": \"C++17; vector<char> tokenizer input\",\n  \"documents\": "
+            "%llu,\n "
             " \"tokens\": %llu,\n  \"avg_token_length\": %.6f,\n  \"input_bytes\": "
             "%llu,\n  \"time_seconds\": %.6f,\n  \"wall_time_seconds\": %.6f,\n  "
             "\"kb_per_second\": %.6f,\n  \"kinds\": {\"word\": %llu, \"number\": "
@@ -152,8 +154,9 @@ int write_stats(const char *output, const Stats &s, double elapsed) {
             fputc(',', f);
         json_string(f, s.examples[i]);
     }
-    fputs("],\n  \"timing_scope\": \"time_seconds measures tokenization and "
-          "callback statistics only; wall_time_seconds additionally includes "
+    fputs("],\n  \"timing_scope\": \"time_seconds includes vector input construction, tokenization "
+          "and "
+          "callback statistics; wall_time_seconds additionally includes "
           "source cursor/catalog and gzip input\",\n  \"unicode\": \"UTF-8 decoding; Unicode "
           "16.0.0 alphabetic/digit tables and lowercase mappings; no locale "
           "dependency\"\n}\n",
