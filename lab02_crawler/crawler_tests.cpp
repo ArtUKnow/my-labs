@@ -150,12 +150,21 @@ int ir_crawler_tests() {
     good = good && write_text(config, body);
     char command[] = "crawl";
     char *arguments[] = {command, config};
-    if (good)
+    if (good) {
         good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "abc", "\"v1\"");
-    if (good)
+        printf("[%s] Первое скачивание: HTTP 200, сохранено содержимое abc и его SHA-256\n",
+               good ? "OK" : "FAIL");
+    }
+    if (good) {
         good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "abc", "\"v1\"");
-    if (good)
+        printf("[%s] Повторная проверка: HTTP 304, сохранённое содержимое abc не изменилось\n",
+               good ? "OK" : "FAIL");
+    }
+    if (good) {
         good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "changed", "\"v2\"");
+        printf("[%s] Страница изменилась: HTTP 200, содержимое заменено на changed\n",
+               good ? "OK" : "FAIL");
+    }
     if (server >= 0)
         close(server);
     if (child > 0) {
@@ -180,6 +189,7 @@ int ir_crawler_tests() {
         good = false;
     mongoc_database_destroy(db);
     mongoc_client_destroy(client);
+    fflush(stdout);
     fprintf(stderr, "native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: %s\n",
             good ? "OK" : "FAILED");
     return (good ? 0 : 1) + ir_crawler_parallel_tests();

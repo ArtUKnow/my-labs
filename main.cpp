@@ -41,6 +41,8 @@ int main(int argc, char **argv) {
         return ir_server_main(argc - 1, argv + 1);
     if (!strcmp(command, "build"))
         return ir_index_main(argc - 1, argv + 1);
+    if (!strcmp(command, "postings"))
+        return ir_postings_main(argc - 1, argv + 1);
     if (!strcmp(command, "search"))
         return ir_search_main(argc - 1, argv + 1);
     if (!strcmp(command, "selftest")) {

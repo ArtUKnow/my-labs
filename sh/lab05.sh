@@ -3,10 +3,22 @@ set -eu
 . "$(dirname "$0")/functions.sh"
 count=${1:-0}
 check_count "$count"
+case "${2:-}" in
+    ''|--no-open) ;;
+    *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--no-open]' >&2; exit 2 ;;
+esac
 title '5. Закон Ципфа'
 prepare
 mkdir -p build/lab05
 run ./build/ir zipf "$corpus" build/lab05/zipf.json build/lab05/zipf.svg "$count"
 title 'Число слов, частоты и параметры распределения'
-run sed -n '1,10p' build/lab05/zipf.json
+show_number build/lab05/zipf.json documents 'Обработано статей'
+show_number build/lab05/zipf.json total_tokens 'Всего токенов'
+show_number build/lab05/zipf.json unique_terms 'Различных слов'
+show_number build/lab05/zipf.json hapax_legomena 'Слов с единственным вхождением'
+title 'Самые частые слова'
+awk '/"top_terms"/ { line=$0; while (match(line, /"term":"[^"]*","freq":[0-9]+/)) { value=substr(line,RSTART,RLENGTH); sub(/^"term":"/,"",value); split(value,parts,/","freq":/); printf "%2d. %-24s %s\n", ++rank, parts[1], parts[2]; if (rank==10) exit; line=substr(line,RSTART+RLENGTH) } }' build/lab05/zipf.json
 printf '\nГрафик в логарифмических координатах: %s/build/lab05/zipf.svg\n' "$project"
+if [ "${2:-}" != --no-open ]; then
+    run open -a 'Google Chrome' "$project/build/lab05/zipf.svg"
+fi

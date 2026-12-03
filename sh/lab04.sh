@@ -10,18 +10,23 @@ title '4. Стемминг'
 run make -j4
 mkdir -p build/lab04
 title 'Преобразование словоформ'
-printf "\n$ printf '%%s\\n' run running study studies hope hoping ракеты ракетами | ./build/ir stem\n"
-printf '%s\n' run running study studies hope hoping ракеты ракетами | ./build/ir stem
+printf '%s\n' "Команда для слова: printf '%s\n' СЛОВО | ./build/ir stem"
+for word in run running study studies hope hoping ракеты ракетами; do
+    stem=$(printf '%s\n' "$word" | ./build/ir stem)
+    printf '%-15s  %s\n' "$word" "$stem"
+done
 test_result test-stemmer build/lab04/tests.txt
 if [ "$mode" = evaluate ]; then
     run ./validation/evaluate_stemming.sh
-    title 'Метрики повторного эксперимента'
-    for normalization in raw stem lemma; do
-        printf '\n%s\n' "$normalization"
-        run sed -n 's/.*"query_count"/"query_count"/p' "lab04_stemmer/results/evaluation_$normalization.json"
-    done
 else
-    title 'Сохранённая оценка на полном корпусе'
-    run cat lab04_stemmer/results/quality.json
     printf '\nПовторить построение трёх индексов и оценку: ./sh/lab04.sh evaluate\n'
 fi
+title 'Качество на одном наборе запросов полного корпуса'
+printf '%-8s %12s %12s %12s\n' 'Режим' 'P@5' 'Recall@5' 'NDCG@5'
+for normalization in raw stem lemma; do
+    output="lab04_stemmer/results/evaluation_$normalization.json"
+    precision=$(number "$output" avg_precision)
+    recall=$(number "$output" avg_recall)
+    ndcg=$(number "$output" avg_ndcg)
+    printf '%-8s %12s %12s %12s\n' "$normalization" "$precision" "$recall" "$ndcg"
+done

@@ -9,10 +9,10 @@ case "$mode" in
 esac
 title '2. Поисковый робот'
 prepare
-title 'Сохранённые документы полного корпуса'
-run mongosh "$corpus" --quiet --eval 'printjson({articles:db.articles.countDocuments(),raw_documents:db.raw_documents.countDocuments(),pending:db.raw_queue.countDocuments({state:{$ne:"done"}})}); const row=db.raw_documents.findOne({}, {url:1,source:1,crawled_at:1,content_type:1,raw_bytes:1}); printjson(row);'
 mkdir -p build/lab02
-test_result test-crawler build/lab02/tests.txt
+title 'Проверка загрузки и обновления одной страницы'
+printf '%s\n' 'Локальный HTTP-сервер воспроизводит ответы 200, 304 и изменение содержимого.'
+run ./build/ir test-crawler
 if [ "$mode" = crawl ]; then
     cat > build/lab02/crawler.yaml <<EOF
 db:
@@ -31,7 +31,6 @@ corpus:
   include_landing: true
 EOF
     title 'Загрузка оригиналов выбранных статей в mai_labs_practice'
-    run cat build/lab02/crawler.yaml
     run ./build/ir crawl build/lab02/crawler.yaml
 else
     printf '\nЗагрузить оригиналы трёх статей: ./sh/lab02.sh crawl 3\n'

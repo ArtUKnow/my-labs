@@ -30,7 +30,6 @@ check_count() {
 prepare() {
     run make -j4
     run ./run.sh prepare > build/prepare.log
-    printf 'Каталог MongoDB доступен. Журнал: build/prepare.log\n'
 }
 
 prepare_index() {
@@ -52,4 +51,25 @@ test_result() {
         cat "$output"
         return 1
     fi
+}
+
+number() {
+    awk -v key="$2" '
+        index($0, "\"" key "\"") {
+            value = $0
+            sub("^.*\"" key "\"[[:space:]]*:[[:space:]]*", "", value)
+            sub("[,}].*$", "", value)
+            gsub("[[:space:]]", "", value)
+            if (value !~ /^-?[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$/) exit 1
+            print value
+            found = 1
+            exit
+        }
+        END { if (!found) exit 1 }
+    ' "$1"
+}
+
+show_number() {
+    number_value=$(number "$1" "$2")
+    printf '%s: %s%s\n' "$3" "$number_value" "${4:-}"
 }

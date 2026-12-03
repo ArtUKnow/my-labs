@@ -43,6 +43,18 @@ grep -q '"total_tokens":7' "$work/zipf.json"
 grep -q '<svg' "$work/zipf.svg"; pass 'ЛР5: 7 токенов, частоты и SVG'
 for mode in raw stem lemma; do
  ./build/ir build "$work/docs.tsv" "$work/index_$mode" "$mode" 2
+ printf 'DARK\n' | ./build/ir search "$work/index_$mode" --json --order id > "$work/dark_search"
+ ./build/ir postings "$work/index_$mode" DARK > "$work/dark_postings"
+ grep -q '"ids":\[0,1\]' "$work/dark_search"
+ grep -q 'Документов с термом: 2' "$work/dark_postings"
+ grep -q '^0, 1$' "$work/dark_postings"
+ if ./build/ir postings "$work/index_$mode" 'dark matter' > "$work/absent_postings" 2>&1; then
+  fail 'два токена приняты как один'
+ else
+  test "$?" -eq 2
+ fi
+ ./build/ir postings "$work/index_$mode" missing > "$work/missing_postings"
+ grep -q 'Документов с термом: 0' "$work/missing_postings"
  printf 'dark matter\ndark || higgs\ndark !quark\n  (dark || higgs)   !quark\n' | ./build/ir search "$work/index_$mode" --json > "$work/answers"
  grep -q '"ids":\[0\]' "$work/answers"
  grep -q '"ids":\[0,1,2\]' "$work/answers"

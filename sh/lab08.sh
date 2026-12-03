@@ -48,6 +48,10 @@ else
     printf '\n$ ./build/ir search %s --limit 5 < build/lab08/queries.txt\n' "$index"
     ./build/ir search "$index" --limit 5 < build/lab08/queries.txt
     title 'Сохранённые измерения полного индекса'
-    run cat lab08_search/results/benchmark.json
+    awk '
+        /"query":/ { query=$0; sub(/^[[:space:]]*"query": "/,"",query); sub(/",?$/,"",query) }
+        /"documents":/ { documents=$0; sub(/^.*: /,"",documents); sub(/,$/,"",documents) }
+        /"median_ms":/ { time=$0; sub(/^.*: /,"",time); sub(/,$/,"",time); printf "%s\n  Документов: %s; медиана: %s мс\n",query,documents,time }
+    ' lab08_search/results/benchmark.json
     printf '\nСвои запросы: ./sh/lab08.sh --stdin\nФорма поиска в Chrome: ./sh/lab08.sh\n'
 fi
