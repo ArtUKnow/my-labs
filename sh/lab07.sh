@@ -43,7 +43,13 @@ panel_begin 'Файлы индекса'
 total_bytes=0
 for file in dictionary.bin postings.bin documents.bin meta.bin; do
     bytes=$(wc -c < "$index/$file" | tr -d ' ')
-    box_row "$file" "$bytes байт"
+    case "$file" in
+        dictionary.bin) description='термы и адреса списков ID' ;;
+        postings.bin) description='списки ID документов' ;;
+        documents.bin) description='названия и ссылки статей' ;;
+        meta.bin) description='параметры индекса' ;;
+    esac
+    box_row "$file ($description)" "$bytes байт"
     total_bytes=$((total_bytes + bytes))
 done
 border '├' '┤'
@@ -59,6 +65,6 @@ if [ "$mode" = build ]; then
 else
     flow_step 'Читаем готовый индекс' 'lab07_index/index_reader.h' 'Index::Index' "Каталог: $index; повторное построение не запускается"
 fi
-flow_step 'Находим терм и список ID' 'lab07_index/postings.cpp' 'ir_postings_main' "Терм: $term; dictionary.bin → postings.bin → documents.bin"
+flow_step 'Находим терм и список ID' 'lab07_index/postings.cpp' 'ir_postings_main' "Терм: $term; dictionary.bin (термы и адреса списков ID) → postings.bin (списки ID документов) → documents.bin (названия и ссылки статей)"
 flow_step 'Берём текст найденной статьи из MongoDB' 'lab07_index/quoted_fragment.h' 'show_fragment' "Терм, ID, названия и цитаты: build/lab07/postings.txt; начало: $(flow_preview build/lab07/postings.txt)"
 panel_end

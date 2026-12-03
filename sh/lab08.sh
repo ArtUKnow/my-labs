@@ -23,7 +23,7 @@ case "${1:-web}" in
         ;;
 esac
 flow_step 'Разбираем слова, операторы и скобки' 'lab08_search/query_parser.h' 'read_query_words / Parser' 'Слова нормализуются; выражение задаёт операции над списками ID'
-flow_step 'Читаем индекс, вычисляем ответ' 'lab08_search/result_order.h' 'order_results' 'Списки ID берём из postings.bin; названия и ссылки — из documents.bin; упорядочиваем найденные статьи'
+flow_step 'Читаем индекс, вычисляем ответ' 'lab08_search/result_order.h' 'order_results' 'Читаем postings.bin (списки ID документов) и documents.bin (названия и ссылки статей); упорядочиваем найденные статьи'
 panel_end
 if [ "${1:-web}" = web ]; then
     run ./sh/server.sh start
