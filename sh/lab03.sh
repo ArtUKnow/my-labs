@@ -28,4 +28,5 @@ show_number build/lab03/stats.json avg_token_length 'Средняя длина �
 show_number build/lab03/stats.json time_seconds 'Время токенизации' ' с'
 show_number build/lab03/stats.json kb_per_second 'Скорость' ' КиБ/с'
 panel_end
+console_graph time build/lab03/stats.json
 finish 'Текст разбит на токены; измерения и тесты завершены.'

@@ -228,3 +228,8 @@ capture() {
         return "$capture_status"
     fi
 }
+
+console_graph() {
+    graph_columns=$((panel_width + 6))
+    awk -v kind="$1" -v columns="$graph_columns" -f sh/graph.awk "$2"
+}

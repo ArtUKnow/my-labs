@@ -8,8 +8,8 @@ fi
 count=${1:-0}
 check_count "$count"
 case "${2:-}" in
-    ''|--no-open) ;;
-    *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--no-open]' >&2; exit 2 ;;
+    ''|--no-open|--open) ;;
+    *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--open]' >&2; exit 2 ;;
 esac
 title '5. Закон Ципфа'
 explain 5
@@ -29,8 +29,9 @@ border '├' '┤'
 awk '/"top_terms"/ { line=$0; while (match(line, /"term":"[^"]*","freq":[0-9]+/)) { value=substr(line,RSTART,RLENGTH); sub(/^"term": "/,"",value); sub(/^"term":"/,"",value); split(value,parts,/","freq":/); printf "%d. %s\t%s\n", ++rank, parts[1], parts[2]; if (rank==10) exit; line=substr(line,RSTART+RLENGTH) } }' build/lab05/zipf.json > build/lab05/top_words.txt
 while IFS="$(printf '\t')" read -r word frequency; do box_row "$word" "$frequency"; done < build/lab05/top_words.txt
 panel_end
+console_graph zipf build/lab05/zipf.json
 printf '\nГрафик в логарифмических координатах: %s/build/lab05/zipf.svg\n' "$project"
-if [ "${2:-}" != --no-open ]; then
+if [ "${2:-}" = --open ]; then
     run open -a 'Google Chrome' "$project/build/lab05/zipf.svg"
 fi
 finish 'Частоты подсчитаны; график Ципфа построен.'

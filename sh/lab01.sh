@@ -9,6 +9,17 @@ count=${1:-0}
 check_count "$count"
 title '1. Корпус'
 explain 1
+source_config=${IR_SOURCE_CONFIG:-lab01_corpus/config.yaml}
+source_url=$(awk '/^[[:space:]]+url:/ {sub(/^[[:space:]]+url:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); quote=substr($0,1,1); if ((quote=="\"" || quote==sprintf("%c",39)) && substr($0,length($0),1)==quote) $0=substr($0,2,length($0)-2); print; found=1; exit} END {if (!found) exit 1}' "$source_config")
+case "$source_url" in
+    *' '*|*"$(printf '\t')"*) printf '%s\n' 'Ссылка source.url не должна содержать пробелы.' >&2; exit 2 ;;
+    http://?*|https://?*) ;;
+    *) printf '%s\n' 'В source.url нужна полная ссылка http:// или https://' >&2; exit 2 ;;
+esac
+panel_begin 'Источник выбранного корпуса'
+box_row 'Сайт' "$source_url"
+box_row 'Назначение конфига' 'Описание источника сохранённых статей'
+panel_end
 prepare
 mkdir -p build/lab01
 run ./build/ir corpus-stats "$corpus" build/lab01/stats.json "$count"
