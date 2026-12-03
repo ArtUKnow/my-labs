@@ -1,5 +1,6 @@
 db:
-  path: data/scoap3_raw.sqlite
+  uri: mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000
+  name: mai_labs
 logic:
   delay: 0.05
   workers: 1

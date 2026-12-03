@@ -18,6 +18,8 @@ int main(int argc, char **argv) {
     const char *command = argv[1];
     if (!strcmp(command, "inspect"))
         return web::ir_inspection_main(argc - 1, argv + 1);
+    if (!strcmp(command, "mongo-import"))
+        return ir_mongo_import_main(argc-1,argv+1);
     if (!strcmp(command, "test-crawler"))
         return ir_crawler_tests();
     if (!strcmp(command, "test-tokenizer"))

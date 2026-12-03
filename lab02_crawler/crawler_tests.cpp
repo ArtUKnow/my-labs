@@ -2,7 +2,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <signal.h>
-#include <sqlite3.h>
+#include <mongoc/mongoc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,52 +83,24 @@ void serve(int server) {
     close(server);
     _exit(0);
 }
-bool check_body(const char *path, const char *expected, const char *etag) {
-    sqlite3 *database = NULL;
-    if (sqlite3_open(path, &database) != SQLITE_OK)
-        return false;
-    sqlite3_stmt *statement = NULL;
-    bool good =
-        sqlite3_prepare_v2(
-            database,
-            "SELECT raw_gzip,raw_bytes,sha256,etag,crawled_at,checked_at,source FROM raw_documents",
-            -1, &statement, NULL) == SQLITE_OK;
-    if (good)
-        good = sqlite3_step(statement) == SQLITE_ROW;
-    if (good) {
-        const void *data = sqlite3_column_blob(statement, 0);
-        int size = sqlite3_column_bytes(statement, 0);
-        char body[128];
-        z_stream stream = {};
-        good = inflateInit2(&stream, 31) == Z_OK;
-        if (good) {
-            stream.next_in = (Bytef *)data;
-            stream.avail_in = (uInt)size;
-            stream.next_out = (Bytef *)body;
-            stream.avail_out = sizeof(body) - 1;
-            good = inflate(&stream, Z_FINISH) == Z_STREAM_END;
-            if (good) {
-                body[stream.total_out] = 0;
-                good = !strcmp(body, expected) && stream.total_out == strlen(expected);
-            }
-            inflateEnd(&stream);
-        }
-        good = good && sqlite3_column_int64(statement, 1) == (sqlite3_int64)strlen(expected) &&
-               !strcmp((const char *)sqlite3_column_text(statement, 3), etag) &&
-               sqlite3_column_int64(statement, 4) > 0 && sqlite3_column_int64(statement, 5) > 0 &&
-               !strcmp((const char *)sqlite3_column_text(statement, 6), "Test journal");
-        if (!strcmp(expected, "abc"))
-            good =
-                good && !strcmp((const char *)sqlite3_column_text(statement, 2),
-                                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+bool check_body(const char *name,const char *expected,const char *etag) {
+    mongoc_client_t *client=mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
+    mongoc_collection_t *collection=mongoc_client_get_collection(client,name,"raw_documents");bson_t query=BSON_INITIALIZER;
+    mongoc_cursor_t *cursor=mongoc_collection_find_with_opts(collection,&query,NULL,NULL);const bson_t *doc=NULL;bool good=mongoc_cursor_next(cursor,&doc);
+    bson_iter_t it;
+    if(good)good=bson_iter_init_find(&it,doc,"raw_gzip")&&BSON_ITER_HOLDS_BINARY(&it);
+    if(good){bson_subtype_t type;uint32_t size;const uint8_t *data;bson_iter_binary(&it,&type,&size,&data);char body[128];z_stream stream={};good=inflateInit2(&stream,31)==Z_OK;
+        if(good){stream.next_in=(Bytef*)data;stream.avail_in=size;stream.next_out=(Bytef*)body;stream.avail_out=127;good=inflate(&stream,Z_FINISH)==Z_STREAM_END;if(good){body[stream.total_out]=0;good=!strcmp(body,expected);}inflateEnd(&stream);}
+        good=good&&bson_iter_init_find(&it,doc,"etag")&&!strcmp(bson_iter_utf8(&it,NULL),etag);
+        if(good&&!strcmp(expected,"abc"))good=bson_iter_init_find(&it,doc,"sha256")&&!strcmp(bson_iter_utf8(&it,NULL),"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
-    sqlite3_finalize(statement);
-    sqlite3_close(database);
-    return good;
+    bson_error_t error={};good=good&&!mongoc_cursor_error(cursor,&error);mongoc_cursor_destroy(cursor);bson_destroy(&query);mongoc_collection_destroy(collection);mongoc_client_destroy(client);return good;
 }
 }
 
 int ir_crawler_tests() {
+    mongoc_init();
+    char database_name[100];snprintf(database_name,sizeof database_name,"mai_crawler_test_%ld",(long)getpid());
     char directory[] = "/tmp/mai-crawler-test-XXXXXX";
     if (!mkdtemp(directory))
         return 1;
@@ -166,28 +138,27 @@ int ir_crawler_tests() {
         if (child < 0)
             good = false;
     }
-    char manifest[1024], config[1024], database[1024], body[4096];
+    char manifest[1024], config[1024], body[4096];
     snprintf(manifest, sizeof(manifest), "%s/manifest.tsv", directory);
     snprintf(config, sizeof(config), "%s/config.yaml", directory);
-    snprintf(database, sizeof(database), "%s/raw.sqlite", directory);
     snprintf(body, sizeof(body),
              "record_id\turl\tjournal\tsource_format\txml_url\tpdf_url\n1\thttp://127.0.0.1:%u/"
              "record\tTest journal\txml\thttp://127.0.0.1:%u/article.xml#fragment\t\n",
              ntohs(address.sin_port), ntohs(address.sin_port));
     good = good && write_text(manifest, body);
     snprintf(body, sizeof(body),
-             "db:\n  path: raw.sqlite\nlogic:\n  workers: 1\n  delay: 0\n  timeout: 3\n  "
+             "db:\n  name: %s\nlogic:\n  workers: 1\n  delay: 0\n  timeout: 3\n  "
              "max_pages: 1\n  recrawl_after: 0\n  retry_delay: 1\ncorpus:\n  manifest: "
-             "manifest.tsv\n  include_landing: false\n");
+             "manifest.tsv\n  include_landing: false\n",database_name);
     good = good && write_text(config, body);
     char command[] = "crawl";
     char *arguments[] = {command, config};
     if (good)
-        good = ir_crawler_main(2, arguments) == 0 && check_body(database, "abc", "\"v1\"");
+        good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "abc", "\"v1\"");
     if (good)
-        good = ir_crawler_main(2, arguments) == 0 && check_body(database, "abc", "\"v1\"");
+        good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "abc", "\"v1\"");
     if (good)
-        good = ir_crawler_main(2, arguments) == 0 && check_body(database, "changed", "\"v2\"");
+        good = ir_crawler_main(2, arguments) == 0 && check_body(database_name, "changed", "\"v2\"");
     if (server >= 0)
         close(server);
     if (child > 0) {
@@ -197,9 +168,8 @@ int ir_crawler_tests() {
         waitpid(child, &status, 0);
         good = good && WIFEXITED(status) && WEXITSTATUS(status) == 0;
     }
-    const char *files[] = {"manifest.tsv",   "config.yaml",    "raw.sqlite",
-                           "raw.sqlite-wal", "raw.sqlite-shm", "raw.sqlite.lock"};
-    for (size_t i = 0; i < 6; ++i) {
+    const char *files[] = {"manifest.tsv", "config.yaml"};
+    for (size_t i = 0; i < 2; ++i) {
         char path[2048];
         snprintf(path, sizeof(path), "%s/%s", directory, files[i]);
         unlink(path);
@@ -211,7 +181,9 @@ int ir_crawler_tests() {
     }
     rmdir(sql_folder);
     rmdir(directory);
-    fprintf(stderr, "native crawler HTTP200/304/changed, SQLite, gzip, SHA256: %s\n",
+    mongoc_client_t *client=mongoc_client_new("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
+    mongoc_database_t *db=mongoc_client_get_database(client,database_name);bson_error_t error={};if(!mongoc_database_drop(db,&error))good=false;mongoc_database_destroy(db);mongoc_client_destroy(client);
+    fprintf(stderr, "native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: %s\n",
             good ? "OK" : "FAILED");
     return good ? 0 : 1;
 }

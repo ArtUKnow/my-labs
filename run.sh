@@ -31,6 +31,7 @@ case "${1:-help}" in
     ;;
   1|2|3|4|5|7|8)
     prepare_paths
+    if [ "$1" = 2 ]; then ./lab02_crawler/start_mongodb.sh; fi
     if [ "$1" = 8 ]; then prepare_index; fi
     ./build/ir demo "$1"
     ;;
@@ -46,6 +47,7 @@ case "${1:-help}" in
     ./build/ir test-stemmer
     ;;
   test)
+    ./lab02_crawler/start_mongodb.sh
     make -j4
     ./build/ir selftest
     ;;
@@ -58,7 +60,17 @@ case "${1:-help}" in
       ./build/ir search lab01_corpus/data/native_index --json --limit 50
     fi
     ;;
+  mongo)
+    ./lab02_crawler/start_mongodb.sh
+    ;;
+  mongo-import)
+    prepare_program
+    prepare_paths
+    ./lab02_crawler/start_mongodb.sh
+    ./build/ir mongo-import lab01_corpus/data/native_documents.tsv "mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000" mai_labs
+    ;;
   web)
+    ./lab02_crawler/start_mongodb.sh
     prepare_paths
     prepare_index
     ./build/ir serve --index-dir lab01_corpus/data/native_index --port 8000

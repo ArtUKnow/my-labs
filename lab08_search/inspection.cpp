@@ -68,7 +68,7 @@ bool inspection_command(const char *kind, Text &command) {
     } else if (!strcmp(kind, "memory")) {
         command.format("printf 'RSS и VSZ указаны в КиБ; память текущего процесса сервера:\\n'\nps -o pid,rss,vsz,etime,command -p %ld", (long)getpid());
     } else if (!strcmp(kind, "crawler")) {
-        command.add("cat lab02_crawler/results/raw_crawl_summary.json");
+        command.add("mongosh 'mongodb://127.0.0.1:27017/mai_labs?serverSelectionTimeoutMS=5000' --quiet --eval '\nprintjson({database: db.getName(), articles: db.articles.countDocuments(), raw_resources: db.raw_documents.countDocuments()});\nconst demo = db.getSiblingDB(\"mai_labs_demo\");\nprintjson({database: demo.getName(), raw_resources: demo.raw_documents.countDocuments(), pending: demo.raw_queue.countDocuments({state: {$ne: \"done\"}})});\n'");
     } else if (!strcmp(kind, "timing")) {
         command.add("cat lab08_search/results/benchmark.json");
     } else if (!strcmp(kind, "zipf")) {

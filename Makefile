@@ -1,7 +1,11 @@
 CXX ?= c++
 CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -Wpedantic
 CPPFLAGS = -Icommon -Ilab02_crawler -Ilab04_stemmer -Ilab08_search
-LIBS = -lz -lcurl -lsqlite3
+MONGO_PACKAGE := $(shell pkg-config --exists mongoc2 && echo mongoc2 || echo libmongoc-1.0)
+MONGO_CFLAGS := $(shell pkg-config --cflags $(MONGO_PACKAGE))
+MONGO_LIBS := $(shell pkg-config --libs $(MONGO_PACKAGE))
+CPPFLAGS += $(MONGO_CFLAGS)
+LIBS = -lz -lcurl $(MONGO_LIBS)
 ifeq ($(shell uname -s),Linux)
 LIBS += -lcrypto
 endif
@@ -15,6 +19,7 @@ build/ir: $(SOURCES) $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(SOURCES) -o $@ $(LIBS)
 test: build/ir
+	./lab02_crawler/start_mongodb.sh
 	./build/ir selftest
 test-tokenizer: build/ir
 	./build/ir test-tokenizer

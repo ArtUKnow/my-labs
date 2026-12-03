@@ -71,24 +71,8 @@ char *join_path(const char *folder, const char *name) {
     result.add(name, strlen(name));
     return copy_text(result.data);
 }
-bool make_folders(const char *path) {
-    char *folder = folder_of(path);
-    for (char *at = folder + 1; *at; ++at) {
-        if (*at != '/')
-            continue;
-        *at = 0;
-        if (mkdir(folder, 0755) && errno != EEXIST) {
-            free(folder);
-            return false;
-        }
-        *at = '/';
-    }
-    bool good = !mkdir(folder, 0755) || errno == EEXIST;
-    free(folder);
-    return good;
-}
 struct Config {
-    char *database, *manifest, *schema;
+    char *database, *manifest, *schema, *uri;
     double delay;
     long timeout, recrawl_after, retry_delay, max_pages, max_source_bytes, workers;
     bool include_landing, samples_only;
@@ -96,9 +80,11 @@ struct Config {
         : database(NULL), manifest(NULL), schema(NULL), delay(1), timeout(30), recrawl_after(86400),
           retry_delay(60), max_pages(0), max_source_bytes(67108864), workers(1),
           include_landing(true), samples_only(false) {
+        uri=copy_text("mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000");
     }
     ~Config() {
         free(database);
+        free(uri);
         free(manifest);
         free(schema);
     }
@@ -152,7 +138,9 @@ bool read_config(const char *path, Config &config) {
             continue;
         }
         trim(key);
-        if (!strcmp(section, "db") && !strcmp(key, "path"))
+        if (!strcmp(section,"db") && !strcmp(key,"uri"))
+            replace_text(config.uri,value);
+        else if (!strcmp(section, "db") && (!strcmp(key, "name") || !strcmp(key,"path")))
             replace_text(database, value);
         else if (!strcmp(section, "db") && !strcmp(key, "schema"))
             replace_text(schema, value);
@@ -202,7 +190,7 @@ bool read_config(const char *path, Config &config) {
         fprintf(stderr, "crawler: invalid config; workers must be 1 for the sequential crawler\n");
     if (good) {
         char *folder = folder_of(path);
-        config.database = join_path(folder, database);
+        config.database = copy_text(database);
         config.manifest = join_path(folder, manifest);
         config.schema = join_path(folder, schema ? schema : "sql/schema.sql");
         free(folder);

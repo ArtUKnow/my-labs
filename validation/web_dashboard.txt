@@ -22,3 +22,11 @@ Preview accepts the complete 32,491-document corpus without rebuilding it during
 Zero, negative, fractional, empty, excessive and malformed counts return HTTP 400.
 Count input rejects zero and disables stale example buttons.
 All 22 default examples and native selftests pass.
+MongoDB migration:
+All 32,491 cleaned article gzip bodies imported into mai_labs.articles.
+Total BSON stored_bytes: 426,017,500; three sampled bodies match disk bytes exactly.
+Crawler HTTP 200/304/changed test passes using MongoDB, not SQLite.
+Crawler web example shows complete YAML and runs crawl CONFIG.yaml; real XML download passed.
+Live MongoDB article/resource/queue counts displayed through mongosh.
+Zipf full corpus SVG and custom 7-document SVG served successfully in lab 5.
+Report 2 updated for MongoDB; historical raw SQLite archive explicitly distinguished.

@@ -25,8 +25,8 @@ struct Example {
 const Example examples[] = {
     {"corpus-size",1,"Объём выбранных статей","Посчитать размеры оригиналов, сжатых и распакованных текстов выбранной части корпуса.",NULL,{"corpus-stats","","lab01_corpus/data/text/scoap3","",NULL},true,""},
     {"corpus-paths",1,"Подготовка каталога","Проверить пути выбранного количества статей. Результат записывается в отдельный файл примеров.",NULL,{"prepare","","",NULL},true,NULL},
-    {"crawler-test",2,"Робот: 200, 304, обновление","Настоящий локальный HTTP-тест: загрузка, отсутствие изменений, обновление. Весь корпус повторно не скачивается.",NULL,{"test-crawler",NULL},false,NULL},
-    {"crawler-state",2,"Итог загрузки статей","Прочитать сохранённый итог полного обхода: статьи, оригиналы, HTML, очередь и ошибки.",NULL,{"inspect","crawler",NULL},false,NULL},
+    {"crawler-test",2,"Загрузить статьи в MongoDB","Настоящая загрузка оригиналов выбранных статей в MongoDB, отдельная база mai_labs_demo. Параметры показаны в команде.",NULL,{"crawl","",NULL},true,NULL},
+    {"crawler-state",2,"Данные в MongoDB","Запросить актуальное количество статей, загруженных оригиналов и незавершённых заданий в MongoDB.",NULL,{"inspect","crawler",NULL},false,NULL},
     {"tokens-words",3,"Слова, регистр, пунктуация","Текст передаётся в стандартный ввод. В выводе — токены в нижнем регистре.","Dark matter, частицы и Союз-2: 3.14 GeV!\n",{"tokenize",NULL},false,NULL},
     {"tokens-numbers",3,"Числа и разделители","Проверить десятичные числа, дефис, точку и апостроф.","3.14 1,25 x.y Союз-2 O’Neill 42\n",{"tokenize",NULL},false,NULL},
     {"tokens-unicode",3,"Разные алфавиты","Кириллица, греческие буквы, китайские символы, арабские цифры.","РАКЕТА ЁЖ ΑΒ 中文 ١٢٣\n",{"tokenize",NULL},false,NULL},
@@ -87,9 +87,11 @@ struct SelectedExample {
     SelectedExample(const Example &base,unsigned count):value(base),documents(count){
         if(!base.sample)return;
         const char *name=base.args[0];
-        const char *prefix=!strcmp(name,"prepare")?"portable":!strcmp(name,"corpus-stats")?"sources":"articles";
+        const char *prefix=!strcmp(name,"prepare")?"portable":(!strcmp(name,"corpus-stats")||!strcmp(name,"crawl"))?"sources":"articles";
         paths[0].format("build/examples/%s_%u.tsv",prefix,count);value.args[1]=paths[0].data;
-        if(!strcmp(name,"prepare")){
+        if(!strcmp(name,"crawl")){
+            paths[1].format("build/examples/crawler_%u.yaml",count);value.args[1]=paths[1].data;value.args[2]=NULL;
+        }else if(!strcmp(name,"prepare")){
             paths[1].format("build/examples/paths_%u.tsv",count);value.args[2]=paths[1].data;
         }else if(!strcmp(name,"corpus-stats")){
             paths[1].format("build/examples/corpus_%u.json",count);value.args[3]=paths[1].data;value.result_file=paths[1].data;
@@ -104,14 +106,20 @@ struct SelectedExample {
 };
 const char *sample_source(const Example &example){
     if(!strcmp(example.args[0],"prepare"))return "lab01_corpus/data/provenance/documents.tsv";
-    if(!strcmp(example.args[0],"corpus-stats"))return "lab01_corpus/data/provenance/scoap3.tsv";
+    if(!strcmp(example.args[0],"corpus-stats")||!strcmp(example.args[0],"crawl"))return "lab01_corpus/data/provenance/scoap3.tsv";
     return "lab01_corpus/data/native_documents.tsv";
+}
+void crawler_config(unsigned documents,Text &out){
+    out.format("db:\n  uri: mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000\n  name: mai_labs_demo\nlogic:\n  workers: 1\n  delay: 0.05\n  timeout: 15\n  max_pages: %u\n  recrawl_after: 0\n  retry_delay: 60\ncorpus:\n  manifest: sources_%u.tsv\n  include_landing: false\n",documents,documents);
 }
 void command(const Example &example,Text &out,unsigned documents){
     if(!strcmp(example.args[0],"inspect")){inspection_command(example.args[1],out);return;}
     if(example.sample){
         out.add("mkdir -p build/examples\n");
-        out.format("head -n %u %s > %s\n",documents+1,sample_source(example),example.args[1]);
+        if(!strcmp(example.args[0],"crawl")){
+            out.format("head -n %u %s > build/examples/sources_%u.tsv\n",documents+1,sample_source(example),documents);
+            out.format("cat > %s <<\'YAML\'\n",example.args[1]);crawler_config(documents,out);out.add("YAML\n");
+        }else out.format("head -n %u %s > %s\n",documents+1,sample_source(example),example.args[1]);
     }
     if(example.input){out.add("printf '%s' ");shell_quote(out,example.input);out.add(" | ");}
     out.add("./build/ir");for(int i=0;example.args[i];++i){out.letter(' ');out.add(example.args[i]);}
@@ -120,10 +128,12 @@ void command(const Example &example,Text &out,unsigned documents){
 bool make_directory(const char *path){if(!mkdir(path,0755))return true;struct stat info;return errno==EEXIST&&!stat(path,&info)&&S_ISDIR(info.st_mode);}
 bool sample_manifest(const Example &example,unsigned documents){
     FILE *input=fopen(sample_source(example),"r");if(!input)return false;
-    FILE *output=fopen(example.args[1],"w");if(!output){fclose(input);return false;}
+    Text output_path;if(!strcmp(example.args[0],"crawl"))output_path.format("build/examples/sources_%u.tsv",documents);else output_path.add(example.args[1]);
+    FILE *output=fopen(output_path.data,"w");if(!output){fclose(input);return false;}
     char *line=NULL;size_t capacity=0;bool ok=true;
     for(unsigned i=0;i<=documents;++i){ssize_t count=getline(&line,&capacity,input);if(count<0||fwrite(line,1,(size_t)count,output)!=(size_t)count){ok=false;break;}}
-    free(line);if(ferror(input))ok=false;fclose(input);if(fclose(output))ok=false;return ok;
+    free(line);if(ferror(input))ok=false;fclose(input);if(fclose(output))ok=false;
+    if(ok&&!strcmp(example.args[0],"crawl")){Text content;crawler_config(documents,content);FILE *config=fopen(example.args[1],"w");if(!config)return false;ok=fwrite(content.data,1,content.size,config)==content.size;if(fclose(config))ok=false;}return ok;
 }
 int dispatch(const Example &example){
     char *args[7];int count=0;while(example.args[count]){args[count]=(char*)example.args[count];++count;}
@@ -131,6 +141,7 @@ int dispatch(const Example &example){
     if(!strcmp(name,"inspect"))return ir_inspection_main(count,args);
     if(!strcmp(name,"prepare"))return ir_prepare_main(count,args);
     if(!strcmp(name,"corpus-stats"))return ir_corpus_main(count,args);
+    if(!strcmp(name,"crawl"))return ir_crawler_main(count,args);
     if(!strcmp(name,"test-crawler"))return ir_crawler_tests();
     if(!strcmp(name,"test-tokenizer"))return ir_tokenizer_tests();
     if(!strcmp(name,"test-stemmer"))return ir_stemmer_tests();
