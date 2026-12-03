@@ -13,11 +13,6 @@ void save_token(const char *text, size_t size, void *state) {
     Tokens &tokens = *(Tokens *)state;
     tokens.emplace_back(text, text + size);
 }
-Tokens get_tokens(const std::vector<char> &input) {
-    Tokens tokens;
-    ir_tokenize(input, save_token, &tokens);
-    return tokens;
-}
 void show_string(const char *value, size_t length) {
     putchar('"');
     for (size_t i = 0; i < length; ++i) {
@@ -64,38 +59,29 @@ void show_tokens(const Tokens &tokens) {
     }
     putchar(']');
 }
-Tokens expected_tokens(const char *text) {
-    Tokens tokens;
-    const char *start = text;
-    while (*start) {
-        const char *end = strchr(start, ' ');
-        if (!end)
-            end = start + strlen(start);
-        tokens.emplace_back(start, end);
-        start = *end ? end + 1 : end;
-    }
-    return tokens;
-}
-void check_tokens(const char *input, const char *expected, const char *name, size_t length) {
-    const std::vector<char> input_bytes(input, input + length);
-    Tokens actual = get_tokens(input_bytes);
-    Tokens wanted = expected_tokens(expected);
-    bool good = actual.size() == wanted.size();
+struct TokenTest {
+    const char *input;
+    std::vector<const char *> expected;
+    const char *name;
+    size_t length = SIZE_MAX;
+};
+void check_tokens(const std::vector<char> &input, const Tokens &actual, const TokenTest &test) {
+    Tokens expected;
+    for (const char *word : test.expected)
+        expected.emplace_back(word, word + strlen(word));
+    bool good = actual.size() == expected.size();
     for (size_t i = 0; good && i < actual.size(); ++i)
-        good = actual[i] == wanted[i];
+        good = actual[i] == expected[i];
     ++total;
     if (!good)
         ++failed;
-    printf("  [%s] %s\n    Вход vector<char>: ", good ? "OK" : "ОШИБКА", name);
-    show_string(input_bytes.data(), input_bytes.size());
-    printf("\n    Ожидалось (%zu токенов): ", wanted.size());
-    show_tokens(wanted);
+    printf("  [%s] %s\n    Вход vector<char>: ", good ? "OK" : "ОШИБКА", test.name);
+    show_string(input.data(), input.size());
+    printf("\n    Ожидалось (%zu токенов): ", expected.size());
+    show_tokens(expected);
     printf("\n    Получено (%zu токенов): ", actual.size());
     show_tokens(actual);
     putchar('\n');
-}
-void check_tokens(const char *input, const char *expected, const char *name) {
-    check_tokens(input, expected, name, strlen(input));
 }
 std::vector<char> gzip_text(const char *input, size_t size) {
     z_stream stream = {};
@@ -135,47 +121,54 @@ void check_article(const std::vector<char> &gzip, const char *expected, size_t s
 int ir_tokenizer_tests() {
     puts("\nЮнит-тесты: токенизация");
     total = failed = 0;
-    check_tokens("", "", "Пустой текст");
-    check_tokens(" \t\r\n ", "", "Только пробелы и переводы строк");
-    check_tokens(".,!?:;()[]{}---''", "", "Только пунктуация");
-    check_tokens("Hello, WORLD!", "hello world", "Пунктуация и нижний регистр");
-    check_tokens("РАКЕТА ЁЖ ёлка", "ракета ёж ёлка", "Русские буквы и ё");
-    check_tokens("Dark matter! СОЮЗ-2 O’Neill 3.14 1,25 x.y ΑΒ ЁЖ",
-                 "dark matter союз-2 o’neill 3.14 1,25 x y αβ ёж",
-                 "Смешанные алфавиты и десятичные числа");
-    check_tokens("foo-bar Союз-2 -start end-", "foo-bar союз-2 start end", "Внутренний дефис");
-    check_tokens("one--two", "one two", "Два дефиса разделяют слова");
-    check_tokens("'quoted' a'b O’Neill", "quoted a'b o’neill", "Кавычки и внутренний апостроф");
-    check_tokens("42 3.14 1,25 .5 6.", "42 3.14 1,25 5 6", "Числа, десятичные разделители");
-    check_tokens("a.b c,d", "a b c d", "Точка и запятая между буквами");
-    check_tokens("one\ttwo\nthree\r\nfour", "one two three four",
-                 "Пробел, табуляция и новая строка");
-    check_tokens("ΑΒ Ω", "αβ ω", "Греческий регистр");
-    check_tokens("中文 ١٢٣٫٤ e\xcc\x81", "中文 ١٢٣ ٤ e", "Китайские символы и арабские цифры");
-    check_tokens("42 m² x2", "42 m² x2", "Степени и обозначения");
-    check_tokens("İ", "i\xcc\x87", "Unicode-преобразование с расширением");
     const char invalid[] = {'a', (char)0xff, 'b'};
-    check_tokens(invalid, "a b", "Повреждённый UTF-8 разделяет слова", sizeof(invalid));
     const char incomplete[] = {'a', (char)0xd0};
-    check_tokens(incomplete, "a", "Незавершённый UTF-8 в конце", sizeof(incomplete));
     const char bounded[] = {'A', 'B', ' ', 'C', 'D'};
-    check_tokens(bounded, "ab", "Соблюдается длина буфера", 2);
     const char zero[] = {'A', 0, 'B'};
-    check_tokens(zero, "a b", "Нулевой байт внутри буфера", sizeof(zero));
     const char unchanged[] = "MiXeD ЁЖ";
-    check_tokens(unchanged, "mixed ёж", "Входной текст сохраняется");
+    char long_word[4097];
+    memset(long_word, 'a', 4096);
+    long_word[4096] = 0;
+    const TokenTest tests[] = {
+        {"", {}, "Пустой текст"},
+        {" \t\r\n ", {}, "Только пробелы и переводы строк"},
+        {".,!?:;()[]{}---''", {}, "Только пунктуация"},
+        {"Hello, WORLD!", {"hello", "world"}, "Пунктуация и нижний регистр"},
+        {"РАКЕТА ЁЖ ёлка", {"ракета", "ёж", "ёлка"}, "Русские буквы и ё"},
+        {"Dark matter! СОЮЗ-2 O’Neill 3.14 1,25 x.y ΑΒ ЁЖ", {"dark", "matter", "союз-2", "o’neill", "3.14", "1,25", "x", "y", "αβ", "ёж"}, "Смешанные алфавиты и десятичные числа"},
+        {"foo-bar Союз-2 -start end-", {"foo-bar", "союз-2", "start", "end"}, "Внутренний дефис"},
+        {"one--two", {"one", "two"}, "Два дефиса разделяют слова"},
+        {"'quoted' a'b O’Neill", {"quoted", "a'b", "o’neill"}, "Кавычки и внутренний апостроф"},
+        {"42 3.14 1,25 .5 6.", {"42", "3.14", "1,25", "5", "6"}, "Числа, десятичные разделители"},
+        {"a.b c,d", {"a", "b", "c", "d"}, "Точка и запятая между буквами"},
+        {"one\ttwo\nthree\r\nfour", {"one", "two", "three", "four"}, "Пробел, табуляция и новая строка"},
+        {"ΑΒ Ω", {"αβ", "ω"}, "Греческий регистр"},
+        {"中文 ١٢٣٫٤ e\xcc\x81", {"中文", "١٢٣", "٤", "e"}, "Китайские символы и арабские цифры"},
+        {"42 m² x2", {"42", "m²", "x2"}, "Степени и обозначения"},
+        {"İ", {"i\xcc\x87"}, "Unicode-преобразование с расширением"},
+        {invalid, {"a", "b"}, "Повреждённый UTF-8 разделяет слова", sizeof(invalid)},
+        {incomplete, {"a"}, "Незавершённый UTF-8 в конце", sizeof(incomplete)},
+        {bounded, {"ab"}, "Соблюдается длина буфера", 2},
+        {zero, {"a", "b"}, "Нулевой байт внутри буфера", sizeof(zero)},
+        {unchanged, {"mixed", "ёж"}, "Входной текст сохраняется"},
+        {long_word, {long_word}, "Длинный токен не обрезается"},
+    };
+    for (const TokenTest &test : tests) {
+        size_t length = test.length == SIZE_MAX ? strlen(test.input) : test.length;
+        const std::vector<char> input(test.input, test.input + length);
+        Tokens tokens;
+        ir_tokenize(input, save_token, &tokens);
+        check_tokens(input, tokens, test);
+    }
     bool preserved = !strcmp(unchanged, "MiXeD ЁЖ");
     ++total;
     if (!preserved)
         ++failed;
     printf("  [%s] Входная строка не изменена\n", preserved ? "OK" : "ОШИБКА");
-    char long_word[4097];
-    memset(long_word, 'a', 4096);
-    long_word[4096] = 0;
-    check_tokens(long_word, long_word, "Длинный токен не обрезается");
     const std::vector<char> vector_input = {'H', 'I', ' ', char(0), 'X'};
     const std::vector<char> vector_before = vector_input;
-    Tokens vector_result = get_tokens(vector_input);
+    Tokens vector_result;
+    ir_tokenize(vector_input, save_token, &vector_result);
     const Tokens expected_vector = {{'h', 'i'}, {'x'}};
     bool vector_ok = vector_result == expected_vector && vector_input == vector_before;
     ++total;
