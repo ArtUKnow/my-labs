@@ -13,4 +13,3 @@ $ sed -n '1,9p' build/examples/report_zipf.json
 "hapax_share":0.35055447,
 "time_seconds":0.041285,
 "zipf_classical":{"c":57612.00000000,"s":1},
-

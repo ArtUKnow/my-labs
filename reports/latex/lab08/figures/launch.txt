@@ -6,4 +6,3 @@ query: dark matter -> 8439 documents
 0	Higgs inflation from new Kähler potential	https://repo.scoap3.org/records/633
 3	Charged lepton mixing via heavy sterile neutrinos	https://repo.scoap3.org/records/637
 19	Two component Higgs-portal dark matter	https://repo.scoap3.org/records/662
-

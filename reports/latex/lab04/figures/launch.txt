@@ -6,4 +6,3 @@ $ printf '%s\n' 'ракеты' 'машинами' 'PARTICLES' 'running' | ./buil
 машин
 particle
 runn
-

@@ -19,4 +19,3 @@ $ cat build/examples/report_index/stats.json
   "average_term_length": 7.299003,
   "mode": "stem"
 }
-
