@@ -25,6 +25,15 @@ void show_string(const char *value, size_t length) {
     putchar('"');
     for (size_t i = 0; i < length; ++i) {
         unsigned char c = (unsigned char)value[i];
+        if (c >= 128) {
+            size_t bytes = c >= 0xc2 && c <= 0xdf ? 2 : c >= 0xe0 && c <= 0xef ? 3 : c >= 0xf0 && c <= 0xf4 ? 4 : 0;
+            bool valid = bytes && i + bytes <= length;
+            for (size_t j = 1; valid && j < bytes; ++j)
+                valid = ((unsigned char)value[i+j] & 0xc0) == 0x80;
+            if (valid) { fwrite(value+i, 1, bytes, stdout); i += bytes-1; }
+            else printf("\\x%02x", c);
+            continue;
+        }
         if (c == '\n') printf("\\n");
         else if (c == '\r') printf("\\r");
         else if (c == '\t') printf("\\t");
