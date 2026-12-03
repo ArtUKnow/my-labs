@@ -30,8 +30,8 @@ show_number "$index/stats.json" kilobytes_per_second 'Скорость пост�
 panel_end
 title 'Как слово представлено в обратном индексе'
 term=${preset_term:-matter}
-printf '\n  $ ./build/ir postings %s %s\n' "$index" "$term"
-./build/ir postings "$index" "$term" > build/lab07/postings.txt
+printf '\n  $ ./build/ir postings %s %s --quotes %s\n' "$index" "$term" "$corpus"
+./build/ir postings "$index" "$term" --quotes "$corpus" > build/lab07/postings.txt
 text_box 'Терм и список документов' build/lab07/postings.txt
 printf '\n  $ wc -c %s/dictionary.bin %s/postings.bin %s/documents.bin %s/meta.bin\n' "$index" "$index" "$index" "$index"
 panel_begin 'Файлы индекса'

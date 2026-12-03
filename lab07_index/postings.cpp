@@ -1,5 +1,6 @@
 #include "index.h"
 #include "text.h"
+#include "mongo_corpus.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -23,11 +24,12 @@ void save_word(const char *text, size_t size, void *state) {
     if (!token.word)
         token.word = duplicate(text, size);
 }
+#include "quoted_fragment.h"
 }
 
 int ir_postings_main(int argc, char **argv) {
-    if (argc != 3) {
-        fprintf(stderr, "usage: postings INDEX_DIR WORD\n");
+    if (argc != 3 && (argc != 5 || strcmp(argv[3], "--quotes"))) {
+        fprintf(stderr, "usage: postings INDEX_DIR WORD [--quotes MONGODB_URI]\n");
         return 2;
     }
     Token token;
@@ -46,11 +48,16 @@ int ir_postings_main(int argc, char **argv) {
     for (size_t i = 0; i < limit; ++i)
         printf("%s%u", i ? ", " : "", documents->items[i]);
     putchar('\n');
+    bool good = true;
     for (size_t i = 0; i < limit && i < 3; ++i) {
         uint32_t id = documents->items[i];
         printf("  %u: %s\n", id, index.docs.items[id].title);
+        if (argc == 5 && !show_fragment(argv[4], id, index.docs.items[id], term, index.mode)) {
+            good = false;
+            break;
+        }
     }
     free(term);
     delete documents;
-    return ferror(stdout) ? 1 : 0;
+    return !good || ferror(stdout) ? 1 : 0;
 }
