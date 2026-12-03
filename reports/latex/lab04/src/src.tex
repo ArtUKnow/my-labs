@@ -21,7 +21,7 @@ lemma.cpp содержит дополнительный режим с отдел
 Найден исторический corpus\_\allowbreak{}runs.json для 32 494 документов. Он помечен как устаревший; текущая оценка пересоздана для 32 491 статьи. Запросы и экспертные цели лежат в queries.tsv и qrels.tsv. Лаба 6 не восстановлена: оценка здесь нужна для обязательного анализа стемминга.\par
 
 \subsection{План тестирования}
-Сценарий test\_\allowbreak{}plan.sh собирает программу и вызывает CLI. Каждый кейс отделён меткой [OK]; изолированные тесты совместимости могут использовать временные TSV-фикстуры, но рабочий корпус не читает TSV; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой run.sh test. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Проверяется строка $\to$ строка: ракеты $\to$ ракет; particles $\to$ particle; running $\to$ runn у стеммера. У lemma running $\to$ run. Пары ожидаемых строк заданы явно. Проверки памяти и малых буферов сохранены отдельно. Эксперимент качества — 44 запроса поиска известной статьи с одной релевантной целью grade=3.\par
+Автотесты запускают программу через командную строку и сравнивают полученный результат с ожидаемым. Каждый кейс отделён меткой [OK]; изолированные тесты совместимости могут использовать временные TSV-фикстуры, но рабочий корпус не читает TSV; ошибка останавливает сценарий с ненулевым кодом. Результат приложен в cli\_\allowbreak{}test\_\allowbreak{}plan.txt. Встроенные проверки запускаются командой ./\allowbreak{}build/\allowbreak{}ir selftest. Малые контролируемые данные используются для проверки правильности; показатели полного корпуса вынесены отдельно и не выдаются за результаты малой выборки. Проверяется строка $\to$ строка: ракеты $\to$ ракет; particles $\to$ particle; running $\to$ runn у стеммера. У lemma running $\to$ run. Пары ожидаемых строк заданы явно. Проверки памяти и малых буферов сохранены отдельно. Эксперимент качества — 44 запроса поиска известной статьи с одной релевантной целью grade=3.\par
 
 \subsection{Результаты}
 Таблица ниже получена повторным CLI-экспериментом. P@5 — попадание / 5; Recall@5 — найден ли единственный целевой документ; DCG использует gain=2\textasciicircum{}3--1=7 и discount=log2(rank+1); NDCG — DCG/7; ERR использует вероятность 7/8. Это ограниченная оценка известного документа, а не полная разметка всех релевантных научных статей. Булева выдача отсортирована по ID, ранжирования по релевантности нет.\par
@@ -33,8 +33,7 @@ lemma & 0.068182 & 0.340909 & 0.258441 & 0.202841\\\hline
 \end{longtable}
 
 \subsection{Компиляция и запуск}
-printf '\%s\textbackslash{}n' 'ракеты' 'particles' | ./\allowbreak{}build/\allowbreak{}ir stem\par ./\allowbreak{}build/\allowbreak{}ir test-stemmer\par ./\allowbreak{}validation/\allowbreak{}evaluate\_\allowbreak{}stemming.sh\par
-
+printf '\%s\textbackslash{}n' 'ракеты' 'particles' | ./\allowbreak{}build/\allowbreak{}ir stem\par ./\allowbreak{}build/\allowbreak{}ir test-stemmer\par ./\allowbreak{}build/\allowbreak{}ir build mongodb:/\allowbreak{}/\allowbreak{}127.0.0.1:27017/\allowbreak{}mai\_\allowbreak{}labs build/\allowbreak{}audit/\allowbreak{}index\_\allowbreak{}stem stem 5000000\par ./\allowbreak{}build/\allowbreak{}ir evaluate build/\allowbreak{}audit/\allowbreak{}index\_\allowbreak{}stem lab04\_\allowbreak{}stemmer/\allowbreak{}results/\allowbreak{}queries.tsv lab04\_\allowbreak{}stemmer/\allowbreak{}results/\allowbreak{}qrels.tsv build/\allowbreak{}evaluation\_\allowbreak{}stem.json\par
 
 \par\medskip
 \noindent\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{figures/launch.png}
