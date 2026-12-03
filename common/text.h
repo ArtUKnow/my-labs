@@ -1,10 +1,12 @@
 #ifndef IR_TEXT_H
 #define IR_TEXT_H
 #include <stddef.h>
+#include <stdint.h>
 #include <vector>
 typedef void (*IrTokenCallback)(const char *, size_t, void *);
 void ir_tokenize(const std::vector<char> &text, IrTokenCallback callback, void *context);
 void ir_stem(char *token);
+uint64_t ir_normalization_signature(int mode);
 
 void ir_lemma(char *token);
 

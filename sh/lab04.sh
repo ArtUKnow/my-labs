@@ -14,7 +14,7 @@ title '4. Стемминг'
 code_owner 'lab04_stemmer/stemmer.cpp' 'ir_stem'
 flow_begin 'Путь данных'
 flow_step 'Словоформы' 'lab04_stemmer/stemmer.cpp' 'ir_stem_main'
-flow_step 'Правила языка → основы слов' 'lab04_stemmer/stemmer.cpp' 'ir_stem'
+flow_step 'Английский: Портер; русский: Snowball → основы слов' 'lab04_stemmer/stemmer.cpp' 'ir_stem'
 build_program
 mkdir -p build/lab04
 printf '%s\n' "Команда для слова: printf '%s\n' СЛОВО | ./build/ir stem"
@@ -28,11 +28,21 @@ for word in $words; do
     box_row "$word" "$stem"
 done
 panel_end
+panel_begin 'Лемматизация: словарь WordNet и правила'
+box_row 'Словоформа' 'Лемма'
+border '├' '┤'
+for word in matrices nuclei indices spectra data axes; do
+    lemma=$(printf '%s\n' "$word" | ./build/ir lemma)
+    box_row "$word" "$lemma"
+done
+panel_end
+printf '\n  Словарь: %s\n' "${IR_LEMMA_DICTIONARY:-lab04_stemmer/lemma_exceptions.txt}"
+printf "  \$ printf '%%s\\n' 'matrices' | ./build/ir lemma\n"
 test_result test-stemmer build/lab04/tests.txt
 if [ "$mode" = evaluate ]; then
     prepare
     corpus_version=$(corpus_signature)
-    quality_version="$corpus_version $(LC_ALL=C shasum -a 256 lab04_stemmer/results/queries.tsv lab04_stemmer/results/qrels.tsv validation/evaluate_stemming.sh)"
+    quality_version="$corpus_version $(LC_ALL=C shasum -a 256 lab04_stemmer/results/queries.tsv lab04_stemmer/results/qrels.tsv validation/evaluate_stemming.sh "${IR_LEMMA_DICTIONARY:-lab04_stemmer/lemma_exceptions.txt}")"
     cached_run quality "$quality_version" 'lab04_stemmer/results/evaluation_raw.json lab04_stemmer/results/evaluation_stem.json lab04_stemmer/results/evaluation_lemma.json lab04_stemmer/results/evaluation_raw_id.json lab04_stemmer/results/evaluation_stem_id.json lab04_stemmer/results/evaluation_lemma_id.json' ./validation/evaluate_stemming.sh
 else
     printf '\nПовторить построение трёх индексов и оценку: ./sh/lab04.sh evaluate\n'

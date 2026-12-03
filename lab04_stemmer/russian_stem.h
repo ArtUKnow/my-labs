@@ -22,7 +22,7 @@ bool remove_ending(char *s, const char *const *endings, size_t boundary, bool pr
         if (n < k || n - k < boundary || memcmp(s + n - k, endings[i], k))
             continue;
         if (previous &&
-            (n - k < 2 || (memcmp(s + n - k - 2, "а", 2) && memcmp(s + n - k - 2, "я", 2))))
+            (n - k < boundary + 2 || (memcmp(s + n - k - 2, "а", 2) && memcmp(s + n - k - 2, "я", 2))))
             continue;
         s[n - k] = 0;
         return true;

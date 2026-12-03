@@ -33,5 +33,9 @@
   "reproduction": "./validation/evaluate_stemming.sh",
   "limitation": "44 fixed known-item queries, one grade-3 target per query; exact title word match score 2, normalized match 1 in every mode; incomplete expert judgments",
   "query_sha256": "a67bec83fe0310c90f0332d10c0300a7f712b3cb8bf7f410cf48e48b4db575e3",
-  "qrels_sha256": "3ee8c88394a9e23a449b6a58fb6dba0dd7959ced994c8b35db767b8079325b13"
+  "qrels_sha256": "3ee8c88394a9e23a449b6a58fb6dba0dd7959ced994c8b35db767b8079325b13",
+  "normalization": {
+    "stem": "English Porter (original rules); Russian Snowball",
+    "lemma": "WordNet 3.0 exception lists plus local exceptions and rules; ambiguous forms preserved"
+  }
 }

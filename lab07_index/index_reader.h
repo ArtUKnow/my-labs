@@ -21,6 +21,13 @@ struct Index {
         check_header(m, "IRMETA01");
         mode = (int)get32(m);
         uint64_t count = get64(m);
+        if (mode == 1 || mode == 2) {
+            get64(m);
+            get64(m);
+            get64(m);
+            if (get64(m) != ir_normalization_signature(mode))
+                stop_with_error("normalization changed; rebuild the index");
+        }
         close_file(m);
         if (mode < 0 || mode > 2 || count > UINT32_MAX)
             stop_with_error("invalid index metadata");

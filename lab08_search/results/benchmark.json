@@ -1,7 +1,7 @@
 {
   "implementation": "C++17; own search structures; vector<char> used only for tokenization",
   "index_documents": 32491,
-  "startup_including_process_ms": 110.52449999988312,
+  "startup_including_process_ms": 111.868,
   "repeats": 7,
   "cache": "one warmup per query, then seven repetitions in one process",
   "timing_scope": "lexing, normalization including compound fallback, posting reads, Boolean operations and title ranking; JSON and process startup excluded",
@@ -10,37 +10,39 @@
     {
       "query": "dark matter",
       "documents": 8571,
-      "median_ms": 11.438,
-      "min_ms": 10.635,
-      "max_ms": 12.58
+      "median_ms": 27.108,
+      "min_ms": 26.366,
+      "max_ms": 28.9
     },
     {
       "query": "(neutrino || quark) mass",
       "documents": 18514,
-      "median_ms": 26.722,
-      "min_ms": 26.531,
-      "max_ms": 27.029
+      "median_ms": 63.066,
+      "min_ms": 61.898,
+      "max_ms": 63.968
     },
     {
       "query": "higgs !boson",
-      "documents": 1669,
-      "median_ms": 2.655,
-      "min_ms": 2.461,
-      "max_ms": 2.889
+      "documents": 1411,
+      "median_ms": 4.95,
+      "min_ms": 4.316,
+      "max_ms": 5.112
     },
     {
       "query": "((dark || black) (matter || hole)) || (neutrino !electron)",
-      "documents": 15865,
-      "median_ms": 23.331,
-      "min_ms": 22.91,
-      "max_ms": 25.219
+      "documents": 15834,
+      "median_ms": 50.96,
+      "min_ms": 50.245,
+      "max_ms": 53.006
     },
     {
       "query": "(the || a || and) !(particle || field)",
       "documents": 948,
-      "median_ms": 4.637,
-      "min_ms": 4.387,
-      "max_ms": 5.134
+      "median_ms": 6.574,
+      "min_ms": 6.362,
+      "max_ms": 6.908
     }
-  ]
+  ],
+  "normalization": "English Porter; Russian Snowball",
+  "startup_repeats": 7
 }

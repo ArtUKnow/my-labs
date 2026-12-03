@@ -12,9 +12,24 @@ printf 'Hello, WORLD! СОЮЗ-2 3.14\n' | ./build/ir tokenize > "$work/tokens"
 printf 'hello\nworld\nсоюз-2\n3.14\n' > "$work/expected"
 cmp "$work/tokens" "$work/expected"; pass 'ЛР3: токены — точное сравнение CLI'
 printf 'ракеты\nPARTICLES\n' | ./build/ir stem > "$work/stem"
-printf 'ракет\nparticle\n' > "$work/expected"
+printf 'ракет\nparticl\n' > "$work/expected"
 cmp "$work/stem" "$work/expected"; pass 'ЛР4: основы — точное сравнение CLI'
 ./build/ir test-tokenizer; ./build/ir test-stemmer
+
+printf 'matrices\nnuclei\nindices\nspectra\ndata\naxes\n' | ./build/ir lemma > "$work/lemma"
+printf 'matrix\nnucleus\nindex\nspectrum\ndatum\naxes\n' > "$work/expected_lemma"
+cmp "$work/lemma" "$work/expected_lemma"
+sed 's/^nuclei nucleus$/nuclei nucleon/' lab04_stemmer/lemma_exceptions.txt > "$work/lemma_dictionary.txt"
+printf 'nuclei\n' | IR_LEMMA_DICTIONARY="$work/lemma_dictionary.txt" ./build/ir lemma > "$work/changed_lemma"
+printf 'nucleon\n' > "$work/expected_changed"
+cmp "$work/changed_lemma" "$work/expected_changed"
+if printf 'nuclei\n' | IR_LEMMA_DICTIONARY="$work/missing_dictionary.txt" ./build/ir lemma; then
+ fail 'Отсутствующий словарь лемм принят'
+else
+ test "$?" -eq 2
+fi
+pass 'ЛР4: WordNet из файла, неоднозначность, замена словаря и ошибка чтения'
+
 ./build/ir test-zipf; pass 'ЛР5: частоты, рост таблицы, сортировка и параметры закона Ципфа'
 ./build/ir test-crawler; pass 'ЛР2: MongoDB, HTTP200/304/изменение, сохранение gzip и SHA256'
 printf 'Dark matter particles\n' | gzip > "$work/a.gz"
@@ -64,5 +79,11 @@ for mode in raw stem lemma; do
  if printf '(dark\n' | ./build/ir search "$work/index_$mode" --json; then fail 'синтаксическая ошибка принята'; fi
  pass "ЛР7/8: индекс $mode, маленькие блоки, И/ИЛИ/НЕ/скобки и ошибка запроса"
 done
+if printf 'dark\n' | IR_LEMMA_DICTIONARY="$work/lemma_dictionary.txt" ./build/ir search "$work/index_lemma" --json; then
+ fail 'Индекс принят после изменения словаря лемм'
+else
+ test "$?" -eq 2
+fi
+pass 'ЛР7: изменённый словарь требует перестроения индекса'
 ./build/ir selftest; pass 'Полный встроенный набор'
 printf '\nTEST PLAN PASSED\n'

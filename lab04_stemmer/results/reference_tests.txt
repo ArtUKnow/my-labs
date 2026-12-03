@@ -1,0 +1,7 @@
+make: Nothing to be done for `all'.
+porter_voc.txt: OK
+porter_output.txt: OK
+russian_voc.txt: OK
+russian_output.txt: OK
+porter: 42603 слов, расхождений нет
+russian: 49785 слов, расхождений нет

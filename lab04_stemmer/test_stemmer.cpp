@@ -37,17 +37,17 @@ int ir_stemmer_tests() {
         {"ЁЛКИ", "елк", "Нормализация ё"},
         {"ПОЛЁТЫ", "полет", "Регистр и ё вместе"},
         {"sky", "sky", "Короткое английское слово"},
-        {"particles", "particle", "Английское множественное число"},
-        {"PARTICLES", "particle", "Английское слово в верхнем регистре"},
+        {"particles", "particl", "Портер: множественное число и конечная e"},
+        {"PARTICLES", "particl", "Портер: слово в верхнем регистре"},
         {"glass", "glass", "Окончание ss не удаляется"},
         {"classes", "class", "Окончание sses"},
         {"studies", "studi", "Окончание ies"},
         {"running", "run", "Удаление ing и удвоенной согласной"},
         {"playing", "plai", "Окончание ing и согласованная обработка y"},
         {"enjoyed", "enjoi", "Окончание ed и согласованная обработка y"},
-        {"happily", "happi", "Окончание ly"},
+        {"happily", "happili", "Портер: ly не удаляется произвольно"},
         {"kindness", "kind", "Окончание ness"},
-        {"agreement", "agree", "Окончание ment"},
+        {"agreement", "agreement", "Портер: ment сохраняется при недостаточной мере"},
         {"field", "field", "Слово без подходящего окончания"},
         {"12345", "12345", "Число не изменяется"},
         {"study", "studi", "study и studies имеют общую основу"},
@@ -63,7 +63,7 @@ int ir_stemmer_tests() {
         {"take", "take", "Основа take"},
         {"taking", "take", "taking и take имеют общую основу"},
         {"feed", "feed", "eed без достаточной основы сохраняется"},
-        {"agreed", "agree", "eed после основы сокращается до ee"},
+        {"agreed", "agre", "Портер: eed и удаление конечной e"},
         {"play", "plai", "play и playing имеют общую основу"},
         {"enjoy", "enjoi", "enjoy и enjoyed имеют общую основу"},
     };
@@ -97,6 +97,31 @@ int ir_stemmer_tests() {
         ir_lemma(actual);
         check_word(actual, test);
     }
+    const WordTest dictionary_tests[] = {
+        {"matrices", "matrix", "WordNet: матрицы"},
+        {"NUCLEI", "nucleus", "WordNet: ядра и верхний регистр"},
+        {"indices", "index", "WordNet: индексы"},
+        {"analyses", "analysis", "WordNet: анализы"},
+        {"spectra", "spectrum", "WordNet: спектры"},
+        {"criteria", "criterion", "WordNet: критерии"},
+        {"phenomena", "phenomenon", "WordNet: явления"},
+        {"data", "datum", "WordNet: расширяющаяся лемма"},
+        {"geese", "goose", "WordNet: нерегулярное множественное число"},
+        {"teeth", "tooth", "WordNet: чередование гласных"},
+        {"written", "write", "WordNet: причастие"},
+        {"took", "take", "WordNet: прошедшее время"},
+        {"ran", "run", "WordNet: короткая форма"},
+        {"axes", "axes", "WordNet: несколько лемм — сохраняем форму"},
+        {"bases", "bases", "WordNet: неоднозначное существительное"},
+        {"best", "best", "WordNet: неоднозначность частей речи"},
+        {"unknownxyz", "unknownxyz", "Неизвестное слово сохраняется"}
+    };
+    for (const WordTest &test : dictionary_tests) {
+        char actual[256] = {};
+        bool success = ir_lemma_copy(test.input, actual, sizeof(actual));
+        printf("    Вход: \"%s\"\n", test.input);
+        result(test.name, success && !strcmp(actual, test.expected), test.expected, actual);
+    }
     char expanded[64];
     bool good = ir_lemma_copy("has", expanded, sizeof(expanded));
     result("Расширяющаяся английская лемма", good && !strcmp(expanded, "have"), "have",
@@ -111,6 +136,14 @@ int ir_stemmer_tests() {
     char small[4] = {'x', 'x', 'x', 0};
     good = ir_lemma_copy("has", small, sizeof(small));
     result("Маленький буфер: отказ без записи", !good && !strcmp(small, "xxx"), "xxx", small);
+    char original[] = "data";
+    ir_lemma(original);
+    result("Лемма длиннее входа: in-place не выходит за границы", !strcmp(original, "data"),
+           "data", original);
+    char short_word[5] = "keep";
+    good = ir_lemma_copy("data", short_word, sizeof(short_word));
+    result("Словарная лемма: малый буфер без записи", !good && !strcmp(short_word, "keep"),
+           "keep", short_word);
     printf("Итого: %d; успешно: %d; ошибок: %d\n", total, total - failed, failed);
     return failed ? 1 : 0;
 }

@@ -1,20 +1,28 @@
 #include "../common/text.h"
 #include "../common/text_support.h"
 
-void ir_lemma(char *token) {
-    to_lowercase(token);
-    static const char *exceptions[][2] = {
-        {"was", "be"},       {"were", "be"},       {"is", "be"},         {"are", "be"},
-        {"been", "be"},      {"has", "have"},      {"had", "have"},      {"went", "go"},
-        {"gone", "go"},      {"men", "man"},       {"people", "person"}, {"children", "child"},
-        {"feet", "foot"},    {"mice", "mouse"},    {"люди", "человек"},  {"людей", "человек"},
-        {"дети", "ребенок"}, {"детей", "ребенок"}, {"лет", "год"},       {NULL, NULL}};
-    for (size_t i = 0; exceptions[i][0]; i++)
-        if (!strcmp(token, exceptions[i][0])) {
-            if (strlen(exceptions[i][1]) <= strlen(token))
-                strcpy(token, exceptions[i][1]);
-            return;
-        }
+namespace {
+#include "lemma_dictionary.h"
+LemmaDictionary &lemma_dictionary() {
+    static LemmaDictionary dictionary;
+    return dictionary;
+}
+const char *find_lemma(const char *word) {
+    LemmaDictionary &dictionary = lemma_dictionary();
+    static const char *local[][2] = {
+        {"was", "be"}, {"were", "be"}, {"is", "be"}, {"are", "be"},
+        {"been", "be"}, {"has", "have"}, {"had", "have"}, {"went", "go"},
+        {"gone", "go"}, {"men", "man"}, {"people", "person"}, {"children", "child"},
+        {"feet", "foot"}, {"mice", "mouse"}, {"люди", "человек"}, {"людей", "человек"},
+        {"дети", "ребенок"}, {"детей", "ребенок"}, {"лет", "год"}, {NULL, NULL}
+    };
+    for (size_t i = 0; local[i][0]; ++i) {
+        if (!strcmp(word, local[i][0]))
+            return local[i][1];
+    }
+    return dictionary.find(word);
+}
+void lemma_rules(char *token) {
     size_t n = strlen(token);
     if (n > 4 && has_ending(token, "ies")) {
         token[n - 3] = 'y';
@@ -52,21 +60,24 @@ void ir_lemma(char *token) {
     if (ru)
         ir_stem(token);
 }
+}
+void ir_lemma(char *token) {
+    to_lowercase(token);
+    const char *lemma = find_lemma(token);
+    if (lemma) {
+        if (strlen(lemma) <= strlen(token))
+            strcpy(token, lemma);
+        return;
+    }
+    lemma_rules(token);
+}
 bool ir_lemma_copy(const char *input, char *output, size_t capacity) {
     Buffer normalized;
     normalized.append(input, strlen(input));
     to_lowercase(normalized.data);
-    static const char *expanding[][2] = {
-        {"has", "have"},     {"had", "have"},      {"люди", "человек"}, {"людей", "человек"},
-        {"дети", "ребенок"}, {"детей", "ребенок"}, {"лет", "год"},      {NULL, NULL}};
-    const char *result = NULL;
-    for (size_t i = 0; expanding[i][0]; i++)
-        if (!strcmp(normalized.data, expanding[i][0])) {
-            result = expanding[i][1];
-            break;
-        }
+    const char *result = find_lemma(normalized.data);
     if (!result) {
-        ir_lemma(normalized.data);
+        lemma_rules(normalized.data);
         result = normalized.data;
     }
     size_t n = strlen(result);
@@ -74,4 +85,12 @@ bool ir_lemma_copy(const char *input, char *output, size_t capacity) {
         return false;
     memcpy(output, result, n + 1);
     return true;
+}
+
+uint64_t ir_normalization_signature(int mode) {
+    if (mode == 1)
+        return IR_STEM_SIGNATURE;
+    if (mode == 2)
+        return IR_LEMMA_SIGNATURE ^ IR_STEM_SIGNATURE ^ lemma_dictionary().signature();
+    return 0;
 }

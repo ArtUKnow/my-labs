@@ -25,9 +25,10 @@ case "${1:-start}" in
             fi
             ./lab02_crawler/start_mongodb.sh
             mkdir -p "$HOME/Library/LaunchAgents" build
-            mkdir -p "$service/lab01_corpus/data/native_index" "$service/lab08_search"
+            mkdir -p "$service/lab01_corpus/data/native_index" "$service/lab08_search" "$service/lab04_stemmer"
             cp build/ir "$service/ir"
             cp lab08_search/index.html "$service/lab08_search/index.html"
+            cp lab04_stemmer/lemma_exceptions.txt "$service/lab04_stemmer/lemma_exceptions.txt"
             for file in dictionary.bin postings.bin documents.bin meta.bin; do
                 cp "lab01_corpus/data/native_index/$file" "$service/lab01_corpus/data/native_index/$file"
             done

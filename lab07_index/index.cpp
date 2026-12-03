@@ -133,6 +133,7 @@ int ir_index_main(int argc, char **argv) {
     put64(meta, context.tokens);
     put64(meta, terms);
     put64(meta, postings);
+    put64(meta, ir_normalization_signature(mode));
     close_file(meta);
     clock_gettime(CLOCK_MONOTONIC, &finished);
     double seconds =

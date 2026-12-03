@@ -5,6 +5,9 @@ MONGO_PACKAGE := $(shell pkg-config --exists mongoc2 && echo mongoc2 || echo lib
 MONGO_CFLAGS := $(shell pkg-config --cflags $(MONGO_PACKAGE))
 MONGO_LIBS := $(shell pkg-config --libs $(MONGO_PACKAGE))
 CPPFLAGS += $(MONGO_CFLAGS)
+STEM_SIGNATURE := $(shell cat lab04_stemmer/stemmer.cpp lab04_stemmer/english_stem.h lab04_stemmer/porter_rules.h lab04_stemmer/russian_stem.h lab04_stemmer/stem_rules.h | LC_ALL=C shasum -a 256 | cut -c 1-16)
+LEMMA_SIGNATURE := $(shell cat lab04_stemmer/lemma.cpp lab04_stemmer/lemma_dictionary.h | LC_ALL=C shasum -a 256 | cut -c 1-16)
+CPPFLAGS += -DIR_STEM_SIGNATURE=0x$(STEM_SIGNATURE)ULL -DIR_LEMMA_SIGNATURE=0x$(LEMMA_SIGNATURE)ULL
 LIBS = -pthread -lz -lcurl $(MONGO_LIBS)
 ifeq ($(shell uname -s),Linux)
 LIBS += -lcrypto
@@ -15,7 +18,7 @@ HEADERS = $(wildcard common/*.h lab*/*.h)
 
 .PHONY: all test test-tokenizer test-stemmer clean
 all: build/ir
-build/ir: $(SOURCES) $(HEADERS)
+build/ir: $(SOURCES) $(HEADERS) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(SOURCES) -o $@ $(LIBS)
 test: build/ir

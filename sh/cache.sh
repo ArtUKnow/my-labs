@@ -20,9 +20,15 @@ cached_run() {
     dependency=$2
     output_files=$3
     shift 3
+    lemma_dictionary=${IR_LEMMA_DICTIONARY:-lab04_stemmer/lemma_exceptions.txt}
+    if [ ! -r "$lemma_dictionary" ]; then
+        printf 'Не удалось прочитать словарь лемм: %s\n' "$lemma_dictionary" >&2
+        return 1
+    fi
     cache_key=$({
         printf '%s\000' 'cache-v1' "$dependency" "$output_files" "$@"
         LC_ALL=C shasum -a 256 build/ir
+        LC_ALL=C shasum -a 256 "$lemma_dictionary"
     } | LC_ALL=C shasum -a 256 | awk '{print $1}')
     entry="build/cache/$cache_name/$cache_key"
     if [ "${refresh:-no}" != yes ] && [ -f "$entry/checksums" ]; then
