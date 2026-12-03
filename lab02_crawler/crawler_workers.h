@@ -17,6 +17,21 @@ struct CrawlerWorker {
     Workers *pool;
     int number;
 };
+void print_article_title(const Source &source) {
+    const char *title = source.title && *source.title ? source.title : source.record_id;
+    size_t bytes = 0, characters = 0;
+    while (title[bytes] && characters < 60) {
+        ++bytes;
+        while (title[bytes] && ((unsigned char)title[bytes] & 0xc0) == 0x80)
+            ++bytes;
+        ++characters;
+    }
+    printf("[%s] ", source.format);
+    for (size_t i = 0; i < bytes; ++i)
+        putchar((unsigned char)title[i] < 32 ? ' ' : title[i]);
+    if (title[bytes])
+        fputs("…", stdout);
+}
 double clock_seconds() {
     timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
@@ -115,8 +130,9 @@ void *download_worker(void *state) {
             ++pool.active;
             if (pool.active > pool.peak)
                 pool.peak = pool.active;
-            printf("crawler-worker %d: fetching %s | active_requests: %ld\n",
-                   worker.number, url, pool.active);
+            printf("crawler-worker %d: fetching ", worker.number);
+            print_article_title(*source);
+            printf(" | active_requests: %ld\n  URL: %s\n", pool.active, url);
             fflush(stdout);
             pthread_mutex_unlock(&pool.mutex);
             good = fetch(*source, previous, pool.config, response, error);
@@ -136,7 +152,12 @@ void *download_worker(void *state) {
         if (!good)
             ++pool.errors;
         printf("%s\t%s\n", good ? result : "error", url);
-        printf("crawler-worker %d: %s\n", worker.number, good ? result : "error");
+        printf("crawler-worker %d: %s", worker.number, good ? result : "error");
+        if (source) {
+            fputs(" — ", stdout);
+            print_article_title(*source);
+        }
+        putchar('\n');
         fflush(stdout);
         if (!good)
             fprintf(stderr, "crawler: %s: %s\n", url, error);

@@ -34,8 +34,8 @@ char *normalize_url(const char *value) {
     return result;
 }
 struct Source {
-    char *url, *record_id, *record_url, *journal, *format;
-    Source() : url(NULL), record_id(NULL), record_url(NULL), journal(NULL), format(NULL) {
+    char *url, *record_id, *record_url, *journal, *format, *title;
+    Source() : url(NULL), record_id(NULL), record_url(NULL), journal(NULL), format(NULL), title(NULL) {
     }
     ~Source() {
         free(url);
@@ -43,6 +43,7 @@ struct Source {
         free(record_url);
         free(journal);
         free(format);
+        free(title);
     }
 };
 struct Sources {
@@ -202,13 +203,14 @@ int column(const Fields &header, const char *name) {
     return -1;
 }
 bool add_source(Sources &sources, const Fields &row, int url, int record, int record_url,
-                int journal, const char *format) {
+                int journal, const char *format, int title = -1) {
     Source *source = new Source;
     source->url = normalize_url(row.items[url]);
     source->record_id = copy_text(row.items[record]);
     source->record_url = copy_text(row.items[record_url]);
     source->journal = copy_text(row.items[journal]);
     source->format = copy_text(format);
+    source->title = copy_text(title >= 0 ? row.items[title] : "");
     if (!source->url || !sources.add(source)) {
         delete source;
         return false;
@@ -233,6 +235,7 @@ bool read_sources(const Config &config, Sources &sources) {
                 source->record_url = copy_text(article.url);
                 source->journal = copy_text(article.journal);
                 source->format = copy_text(kind ? "html" : article.source_format);
+                source->title = copy_text(article.title);
                 if (!source->url || !sources.add(source)) {
                     delete source;
                     return false;
@@ -254,7 +257,8 @@ bool read_sources(const Config &config, Sources &sources) {
     }
     int id = column(header, "record_id"), url = column(header, "url"),
         journal = column(header, "journal"), format = column(header, "source_format"),
-        xml = column(header, "xml_url"), pdf = column(header, "pdf_url");
+        xml = column(header, "xml_url"), pdf = column(header, "pdf_url"),
+        title = column(header, "title");
     bool good = id >= 0 && url >= 0 && journal >= 0 && format >= 0 && xml >= 0 && pdf >= 0;
     while (good && read_tsv(file, row)) {
         if (row.size != header.size) {
@@ -276,9 +280,9 @@ bool read_sources(const Config &config, Sources &sources) {
             good = false;
             break;
         }
-        good = add_source(sources, row, body, id, url, journal, row.items[format]);
+        good = add_source(sources, row, body, id, url, journal, row.items[format], title);
         if (good && config.include_landing)
-            good = add_source(sources, row, url, id, url, journal, "html");
+            good = add_source(sources, row, url, id, url, journal, "html", title);
     }
     if (ferror(file) || errno == EINVAL)
         good = false;
