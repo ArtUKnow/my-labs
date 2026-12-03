@@ -1,7 +1,6 @@
 #include "corpus.h"
 #include "mongo_corpus.h"
 #include "crawler.h"
-#include "demo.h"
 #include "index.h"
 #include "inspection.h"
 #include "server.h"
@@ -33,8 +32,6 @@ int main(int argc, char **argv) {
         return ir_tokenizer_tests();
     if (!strcmp(command, "test-stemmer"))
         return ir_stemmer_tests();
-    if (!strcmp(command, "demo"))
-        return ir_demo_main(argc - 1, argv + 1);
     if (!strcmp(command, "prepare"))
         return ir_prepare_main(argc - 1, argv + 1);
     if (!strcmp(command, "corpus-stats"))

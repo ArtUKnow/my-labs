@@ -1,5 +1,4 @@
 #include "dashboard.h"
-#include "demo.h"
 #include "inspection.h"
 #include "examples.h"
 #include "corpus_sources.h"
@@ -7,11 +6,8 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
-#include <signal.h>
 #include <stdlib.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
-#include <time.h>
 #include <unistd.h>
 
 namespace web {
@@ -108,28 +104,6 @@ void list_files(Text &body) {
     add_file(body, "main.cpp", 0, first); add_file(body, "Makefile", 0, first); add_file(body, "run.sh", 0, first);
     body.letter(']');
 }
-void run_demo(int lab, Text &body, int &status) {
-    FILE *output = tmpfile();
-    if (!output) { status = 500; body.add("{\"ok\":false,\"output\":\"Не удалось создать файл вывода\"}"); return; }
-    fflush(NULL); timespec start, finish; clock_gettime(CLOCK_MONOTONIC, &start);
-    pid_t child = fork();
-    if (child < 0) { fclose(output); status = 500; body.add("{\"ok\":false,\"output\":\"Не удалось запустить демонстрацию\"}"); return; }
-    if (!child) {
-        alarm(15); dup2(fileno(output), STDOUT_FILENO); dup2(fileno(output), STDERR_FILENO); clearerr(stdout); clearerr(stderr);
-        char number[8]; snprintf(number, sizeof number, "%d", lab);
-        char *arguments[] = {(char *)"demo", number};
-        int result = ir_demo_main(2, arguments); fflush(stdout); fflush(stderr); _exit(result);
-    }
-    int result = 0; bool waited = false;
-    while (true) { if (waitpid(child, &result, 0) >= 0) { waited = true; break; } if (errno != EINTR) break; }
-    clock_gettime(CLOCK_MONOTONIC, &finish); rewind(output); Text text; char buffer[4096]; size_t count;
-    while (text.size < 256 * 1024 && (count = fread(buffer, 1, sizeof buffer, output)) > 0) text.add(buffer, count);
-    fclose(output);
-    bool ok = waited && WIFEXITED(result) && WEXITSTATUS(result) == 0;
-    if (!ok) { status = 500; if (!text.size) text.add("Демонстрация остановлена или завершилась ошибкой."); }
-    double elapsed = (finish.tv_sec - start.tv_sec) * 1000. + (finish.tv_nsec - start.tv_nsec) / 1000000.;
-    body.format("{\"ok\":%s,\"elapsed_ms\":%.3f,\"output\":", ok ? "true" : "false", elapsed); json_string(body, text.data); body.add("}");
-}
 void dashboard(Text &body) {
     body.add(R"HTML(<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Лабораторные · Информационный поиск</title><style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#24334a;background:#eef2f7}*{box-sizing:border-box}body{margin:0}a{color:inherit}.layout{display:grid;grid-template-columns:285px 1fr;min-height:100vh}aside{background:#152337;color:#dce7f7;padding:35px 24px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-size:23px;font-weight:750;color:white}.course{font-size:14px;color:#91a8c6;margin:8px 0 30px}.navlab{display:block;width:100%;text-align:left;border:0;background:transparent;color:#c5d4e9;padding:13px 12px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;margin:4px 0}.navlab.active{background:#314865;color:white}.navlab span{display:inline-block;width:28px;color:#89afd9}.sidefoot{font-size:12px;color:#91a8c6;line-height:1.7;margin-top:35px}.sidefoot a{display:block;margin-top:8px}main{padding:48px min(6vw,75px);max-width:1450px;width:100%}.eyebrow{font-size:13px;color:#60728b;margin-bottom:10px}h1{font-size:38px;line-height:1.2;margin:0 0 15px;letter-spacing:-1px}.lead{color:#61718a;line-height:1.7;max-width:800px}.topline{display:flex;align-items:start;justify-content:space-between;gap:20px}.badge{white-space:nowrap;background:#e1eaf5;color:#31587e;border-radius:30px;padding:8px 14px;font-size:12px}.tabs{display:flex;border-bottom:1px solid #d5deeb;gap:26px;margin:30px 0}.tab{font:inherit;background:none;border:0;padding:15px 0;color:#75849b;cursor:pointer;border-bottom:3px solid transparent}.tab.active{border-color:#2e629c;color:#234d7d}.card{background:white;border:1px solid #dce3ed;border-radius:16px;padding:28px;box-shadow:0 10px 35px #18345906}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat{background:white;border:1px solid #dce3ed;border-radius:12px;padding:18px}.stat strong{display:block;font-size:23px;margin-bottom:4px}.stat span{color:#748198;font-size:13px}h2{font-size:21px;margin:0 0 10px}p{line-height:1.7}.muted{color:#6e7d93;font-size:14px}.primary{background:#2e629c;color:white;border:0;border-radius:9px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer}.primary:disabled{background:#7b91ad;cursor:wait}.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:22px 0}.status{font-size:13px;color:#6b7a90}.output{white-space:pre-wrap;overflow:auto;background:#122034;color:#d6e6fb;border-radius:12px;padding:24px;font:14px/1.65 ui-monospace,SFMono-Regular,monospace;min-height:240px;margin:18px 0 0}.files{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px}.filelist{display:flex;flex-direction:column;gap:5px;max-height:620px;overflow:auto}.file{border:0;background:#f0f4f9;padding:10px;border-radius:7px;text-align:left;cursor:pointer;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.file.active{background:#dce9f8;color:#1c5085}.code{margin:0;max-height:680px;overflow:auto;background:#152337;color:#e0e9f6;font:13px/1.7 ui-monospace,monospace;border-radius:10px;padding:22px;white-space:pre;tab-size:4}.hidden{display:none}.reportlinks{display:flex;gap:15px;margin:20px 0}.reportlinks a{display:inline-block;background:#edf3fa;border-radius:8px;padding:13px 20px;color:#285682;text-decoration:none}.reportframe{width:100%;height:600px;border:1px solid #dce3ed;border-radius:10px;background:#fafbfe}.error{color:#b74141}@media(max-width:850px){.layout{display:block}aside{position:static;height:auto;padding:20px}.course,.sidefoot{display:none}#nav{display:flex;overflow:auto;margin-top:15px}.navlab{min-width:155px;width:auto}.summary{grid-template-columns:1fr}main{padding:28px 20px}.files{grid-template-columns:1fr}.filelist{max-height:180px}.topline{display:block}.badge{display:inline-block;margin:8px 0}h1{font-size:30px}.reportframe{height:450px}}
@@ -158,12 +132,6 @@ bool dashboard_route(const char *path, const char *parameters, Text &body, const
     if (!strcmp(path, "/api/health")) { content_type = "application/json; charset=utf-8"; body.add("{\"app\":\"mai-labs\",\"ok\":true}"); return true; }
     if (!strcmp(path, "/")) { dashboard(body); return true; }
     if (!strcmp(path, "/api/files")) { content_type = "application/json; charset=utf-8"; list_files(body); return true; }
-    if (!strcmp(path, "/api/run")) {
-        content_type = "application/json; charset=utf-8"; int lab = read_lab(parameters);
-        if (lab < 0) { status = 400; body.add("{\"ok\":false,\"output\":\"Неизвестная лабораторная\",\"elapsed_ms\":0}"); }
-        else run_demo(lab, body, status);
-        return true;
-    }
     if (!strcmp(path, "/api/code")) {
         content_type = "text/plain; charset=utf-8"; Text file;
         if (!parameter(parameters, "file", file) || !allowed_source(file.data)) { status = 400; body.add("Недопустимый путь к исходнику"); }

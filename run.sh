@@ -41,16 +41,6 @@ prepare_index() {
 }
 
 case "${1:-help}" in
-  6)
-    printf '%s\n' 'Лабораторная 6 удалена.' >&2
-    exit 2
-    ;;
-  1|2|3|4|5|7|8)
-    prepare_paths
-    if [ "$1" = 2 ]; then ./lab02_crawler/start_mongodb.sh; fi
-    if [ "$1" = 8 ]; then prepare_index; fi
-    ./build/ir demo "$1"
-    ;;
   build)
     make -j4
     ;;
