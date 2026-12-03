@@ -35,7 +35,7 @@ fi
 
 clear_console() {
     if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
-        printf '\033[2J\033[H'
+        printf '\033[3J\033[2J\033[H'
     fi
 }
 

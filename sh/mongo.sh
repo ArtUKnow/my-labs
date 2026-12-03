@@ -8,6 +8,7 @@ mongo_query() {
 }
 
 menu_query() {
+    clear_console
     if mongo_query "$@"; then
         printf '\n  Запрос выполнен. Можно выбрать следующий.\n'
     else
@@ -66,7 +67,7 @@ mongo_menu() {
                 ask 'Сколько записей (1–50)' 3; limit=$answer
                 IR_MONGO_COLLECTION=$collection IR_MONGO_FIELD=$field menu_query custom "$value" "$limit"
                 ;;
-            8) mongosh "$corpus" ;;
+            8) clear_console; mongosh "$corpus" ;;
             *) printf '  Выберите запрос из меню.\n'; continue ;;
         esac
     done
