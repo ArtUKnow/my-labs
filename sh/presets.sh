@@ -66,6 +66,7 @@ choose_preset() {
         esac
         printf '  Выберите номер из меню.\n'
     done
+    clear_console
     if [ "$choice" = 4 ]; then
         build_program
         mkdir -p "build/lab$lab"

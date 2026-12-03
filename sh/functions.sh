@@ -33,6 +33,14 @@ if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
     fi
 fi
 
+clear_console() {
+    if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
+        printf '\033[2J\033[H'
+    fi
+}
+
+clear_console
+
 border() {
     printf '  %s%s' "$color" "$1"
     border_count=0
