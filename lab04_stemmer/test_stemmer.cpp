@@ -3,98 +3,84 @@
 #include <string.h>
 
 namespace {
-struct WordCase {
-    const char *name;
-    const char *input;
-    const char *expected;
-};
-struct WordTests {
-    int total = 0;
-    int failed = 0;
-    void result(const char *name, bool good, const char *expected, const char *actual) {
-        total++;
-        printf("  [%s] %s\n", good ? "OK" : "ОШИБКА", name);
-        if (!good) {
-            failed++;
-            fprintf(stderr, "Ожидалось: <%s>; получено: <%s>\n", expected, actual);
-        }
-    }
-    void stem(const WordCase &test) {
-        struct ProtectedWord {
-            unsigned char before[8];
-            char word[256];
-            unsigned char after[8];
-        } value;
-        memset(&value, 0xa5, sizeof(value));
-        strcpy(value.word, test.input);
-        ir_stem(value.word);
-        bool good = !strcmp(value.word, test.expected);
-        for (size_t i = 0; i < 8; i++)
-            good = good && value.before[i] == 0xa5 && value.after[i] == 0xa5;
-        result(test.name, good, test.expected, value.word);
-    }
-    void lemma(const WordCase &test) {
-        char word[256];
-        strcpy(word, test.input);
-        ir_lemma(word);
-        result(test.name, !strcmp(word, test.expected), test.expected, word);
-    }
-};
+int total = 0, failed = 0;
+void result(const char *name, bool good, const char *expected, const char *actual) {
+    ++total;
+    if (!good) ++failed;
+    printf("  [%s] %s\n    Ожидалось: \"%s\"\n    Получено: \"%s\"\n", good ? "OK" : "ОШИБКА", name, expected, actual);
+}
+void check_stem(const char *input, const char *expected, const char *name) {
+    unsigned char storage[272];
+    memset(storage, 0xa5, sizeof(storage));
+    char *actual = (char *)storage + 8;
+    strcpy(actual, input);
+    ir_stem(actual);
+    printf("    Вход: \"%s\"\n", input);
+    result(name, !strcmp(actual, expected), expected, actual);
+    bool protected_bytes = true;
+    for (size_t i = 0; i < 8; ++i)
+        protected_bytes = protected_bytes && storage[i] == 0xa5 && storage[264+i] == 0xa5;
+    ++total; if (!protected_bytes) ++failed;
+    printf("  [%s] Границы буфера\n", protected_bytes ? "OK" : "ОШИБКА");
+}
+void check_lemma(const char *input, const char *expected, const char *name) {
+    char actual[256];
+    strcpy(actual, input);
+    ir_lemma(actual);
+    printf("    Вход: \"%s\"\n", input);
+    result(name, !strcmp(actual, expected), expected, actual);
+}
 }
 
 int ir_stemmer_tests() {
     puts("\nЮнит-тесты: стемминг");
-    WordTests tests;
-    const WordCase stems[] = {{"Пустое слово", "", ""},
-                              {"Одна буква", "а", "а"},
-                              {"Нет русских гласных", "ббб", "ббб"},
-                              {"Русское множественное число", "ракеты", "ракет"},
-                              {"Русское слово в верхнем регистре", "РАКЕТЫ", "ракет"},
-                              {"Русский родительный падеж", "спутников", "спутник"},
-                              {"Русское творительное окончание", "машинами", "машин"},
-                              {"Русское прилагательное", "красивый", "красив"},
-                              {"Нормализация ё", "ЁЛКИ", "елк"},
-                              {"Регистр и ё вместе", "ПОЛЁТЫ", "полет"},
-                              {"Короткое английское слово", "sky", "sky"},
-                              {"Английское множественное число", "particles", "particle"},
-                              {"Английское слово в верхнем регистре", "PARTICLES", "particle"},
-                              {"Окончание ss не удаляется", "glass", "glass"},
-                              {"Окончание sses", "classes", "class"},
-                              {"Окончание ies", "studies", "studi"},
-                              {"Окончание ing без сведения к лемме", "running", "runn"},
-                              {"Окончание ing", "playing", "play"},
-                              {"Окончание ed", "enjoyed", "enjoy"},
-                              {"Окончание ly", "happily", "happi"},
-                              {"Окончание ness", "kindness", "kind"},
-                              {"Окончание ment", "agreement", "agree"},
-                              {"Слово без подходящего окончания", "field", "field"},
-                              {"Число не изменяется", "12345", "12345"}};
-    for (const WordCase &test : stems)
-        tests.stem(test);
+    total = failed = 0;
+    check_stem("", "", "Пустое слово");
+    check_stem("а", "а", "Одна буква");
+    check_stem("ббб", "ббб", "Нет русских гласных");
+    check_stem("ракеты", "ракет", "Русское множественное число");
+    check_stem("РАКЕТЫ", "ракет", "Русское слово в верхнем регистре");
+    check_stem("спутников", "спутник", "Русский родительный падеж");
+    check_stem("машинами", "машин", "Русское творительное окончание");
+    check_stem("красивый", "красив", "Русское прилагательное");
+    check_stem("ЁЛКИ", "елк", "Нормализация ё");
+    check_stem("ПОЛЁТЫ", "полет", "Регистр и ё вместе");
+    check_stem("sky", "sky", "Короткое английское слово");
+    check_stem("particles", "particle", "Английское множественное число");
+    check_stem("PARTICLES", "particle", "Английское слово в верхнем регистре");
+    check_stem("glass", "glass", "Окончание ss не удаляется");
+    check_stem("classes", "class", "Окончание sses");
+    check_stem("studies", "studi", "Окончание ies");
+    check_stem("running", "runn", "Окончание ing без сведения к лемме");
+    check_stem("playing", "play", "Окончание ing");
+    check_stem("enjoyed", "enjoy", "Окончание ed");
+    check_stem("happily", "happi", "Окончание ly");
+    check_stem("kindness", "kind", "Окончание ness");
+    check_stem("agreement", "agree", "Окончание ment");
+    check_stem("field", "field", "Слово без подходящего окончания");
+    check_stem("12345", "12345", "Число не изменяется");
     puts("\nДополнительные тесты: лемматизация");
-    const WordCase lemmas[] = {{"Неправильный глагол", "went", "go"},
-                               {"Неправильное множественное число", "children", "child"},
-                               {"Восстановление y", "studies", "study"},
-                               {"Лемма отличается от основы", "running", "run"},
-                               {"Единственное число", "particles", "particle"},
-                               {"Исключение physics", "physics", "physics"}};
-    for (const WordCase &test : lemmas)
-        tests.lemma(test);
+    check_lemma("went", "go", "Неправильный глагол");
+    check_lemma("children", "child", "Неправильное множественное число");
+    check_lemma("studies", "study", "Восстановление y");
+    check_lemma("running", "run", "Лемма отличается от основы");
+    check_lemma("particles", "particle", "Единственное число");
+    check_lemma("physics", "physics", "Исключение physics");
     char expanded[64];
     bool good = ir_lemma_copy("has", expanded, sizeof(expanded));
-    tests.result("Расширяющаяся английская лемма", good && !strcmp(expanded, "have"), "have",
+    result("Расширяющаяся английская лемма", good && !strcmp(expanded, "have"), "have",
                  good ? expanded : "ошибка");
     good = ir_lemma_copy("ДЕТИ", expanded, sizeof(expanded));
-    tests.result("Расширяющаяся русская лемма", good && !strcmp(expanded, "ребенок"), "ребенок",
+    result("Расширяющаяся русская лемма", good && !strcmp(expanded, "ребенок"), "ребенок",
                  good ? expanded : "ошибка");
     char exact[5] = {};
     good = ir_lemma_copy("has", exact, sizeof(exact));
-    tests.result("Буфер ровно по размеру результата", good && !strcmp(exact, "have"), "have",
+    result("Буфер ровно по размеру результата", good && !strcmp(exact, "have"), "have",
                  good ? exact : "ошибка");
     char small[4] = {'x', 'x', 'x', 0};
     good = ir_lemma_copy("has", small, sizeof(small));
-    tests.result("Маленький буфер: отказ без записи", !good && !strcmp(small, "xxx"), "xxx", small);
-    printf("Итого: %d; успешно: %d; ошибок: %d\n", tests.total, tests.total - tests.failed,
-           tests.failed);
-    return tests.failed ? 1 : 0;
+    result("Маленький буфер: отказ без записи", !good && !strcmp(small, "xxx"), "xxx", small);
+    printf("Итого: %d; успешно: %d; ошибок: %d\n", total, total - failed,
+           failed);
+    return failed ? 1 : 0;
 }
