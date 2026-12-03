@@ -7,6 +7,7 @@ if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
 fi
 count=${1:-0}
 check_count "$count"
+if [ "${2:-}" = --refresh ]; then refresh=yes; fi
 title '3. Токенизация'
 explain 3
 prepare
@@ -20,7 +21,7 @@ printf '\n  $ %s\n' "printf '%s\n' '$quoted_text' | ./build/ir tokenize"
 printf '%s\n' "$input_text" | ./build/ir tokenize > build/lab03/tokens.txt
 text_box 'Результат: токены' build/lab03/tokens.txt
 test_result test-tokenizer build/lab03/tests.txt
-run ./build/ir text-stats "$corpus" build/lab03/stats.json "$count"
+cached_corpus token-stats 'build/lab03/stats.json' ./build/ir text-stats "$corpus" build/lab03/stats.json "$count"
 panel_begin 'Измерения токенизации'
 show_number build/lab03/stats.json documents 'Обработано статей'
 show_number build/lab03/stats.json tokens 'Получено токенов'

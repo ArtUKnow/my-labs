@@ -27,7 +27,10 @@ done
 panel_end
 test_result test-stemmer build/lab04/tests.txt
 if [ "$mode" = evaluate ]; then
-    run ./validation/evaluate_stemming.sh
+    prepare
+    corpus_version=$(corpus_signature)
+    quality_version="$corpus_version $(LC_ALL=C shasum -a 256 lab04_stemmer/results/queries.tsv lab04_stemmer/results/qrels.tsv validation/evaluate_stemming.sh)"
+    cached_run quality "$quality_version" 'lab04_stemmer/results/evaluation_raw.json lab04_stemmer/results/evaluation_stem.json lab04_stemmer/results/evaluation_lemma.json lab04_stemmer/results/evaluation_raw_id.json lab04_stemmer/results/evaluation_stem_id.json lab04_stemmer/results/evaluation_lemma_id.json' ./validation/evaluate_stemming.sh
 else
     printf '\nПовторить построение трёх индексов и оценку: ./sh/lab04.sh evaluate\n'
 fi

@@ -12,13 +12,14 @@ case "$mode" in
     *) printf '%s\n' 'Запуск: sh/lab07.sh [results | build КОЛИЧЕСТВО]' >&2; exit 2 ;;
 esac
 title '7. Булев индекс'
+if [ "${3:-}" = --refresh ]; then refresh=yes; fi
 explain 7
 prepare_index
 mkdir -p build/lab07
 if [ "$mode" = build ]; then
     prepare
     index='build/lab07/index'
-    run ./build/ir build "$corpus" "$index" stem 5000000 "$count"
+    cached_corpus index "${index}/dictionary.bin ${index}/postings.bin ${index}/documents.bin ${index}/meta.bin ${index}/stats.json" ./build/ir build "$corpus" "$index" stem 5000000 "$count"
 fi
 panel_begin 'Построенный индекс'
 show_number "$index/stats.json" documents 'Документов'

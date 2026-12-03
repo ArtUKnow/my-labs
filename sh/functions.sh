@@ -2,9 +2,12 @@
 set -eu
 project=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 cd "$project"
-corpus='mongodb://127.0.0.1:27017/mai_labs'
+corpus=${IR_CORPUS_URI:-mongodb://127.0.0.1:27017/mai_labs}
 index='lab01_corpus/data/native_index'
 . "$project/sh/presets.sh"
+. "$project/sh/cache.sh"
+refresh=no
+if [ "${1:-}" = --refresh ]; then refresh=yes; shift; fi
 panel_width=68
 color=''
 green=''
@@ -231,5 +234,5 @@ capture() {
 
 console_graph() {
     graph_columns=$((panel_width + 6))
-    ./sh/graph.sh "$1" "$2" "$graph_columns"
+    IR_REFRESH=$refresh ./sh/graph.sh "$1" "$2" "$graph_columns" "${IR_GRAPH_MODE:-image}"
 }

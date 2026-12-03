@@ -22,6 +22,7 @@ choose_preset() {
             box_row '1. Быстрый показ' '100 статей'
             box_row '2. Полный корпус' 'Все статьи'
             box_row '3. Свои параметры' 'Число статей и пример'
+            box_row '5. Пересчитать заново' 'Игнорировать готовые результаты'
             ;;
         2)
             box_row '1. Проверка работы' '200 / 304 / обновление'
@@ -38,6 +39,7 @@ choose_preset() {
             box_row '1. Готовый полный индекс' 'Терм matter'
             box_row '2. Построить малый индекс' '100 статей'
             box_row '3. Свои параметры' 'Число статей и терм'
+            box_row '5. Перестроить индекс' '100 статей, без сохранённого результата'
             ;;
         8)
             box_row '1. Открыть HTML в Chrome' 'Поиск и предпросмотр'
@@ -54,7 +56,7 @@ choose_preset() {
         case "$answer" in
             0) exit 0 ;;
             1|2|3|4) choice=$answer; break ;;
-            5) if [ "$lab" = 4 ] || [ "$lab" = 8 ]; then choice=5; break; fi ;;
+            5) if [ "$lab" != 2 ]; then choice=5; break; fi ;;
         esac
         printf '  Выберите номер из меню.\n'
     done
@@ -73,6 +75,8 @@ choose_preset() {
         exit 0
     fi
     case "$lab:$choice" in
+        1:5|3:5|5:5) refresh=yes ;;
+        7:5) preset_mode=build; refresh=yes ;;
         1:2|3:2|5:2) preset_count=0 ;;
         1:3|3:3|5:3)
             ask 'Сколько статей (0 — все)' 100

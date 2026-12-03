@@ -9,13 +9,14 @@ count=${1:-0}
 check_count "$count"
 case "${2:-}" in
     ''|--no-open|--open) ;;
+    --refresh) refresh=yes ;;
     *) printf '%s\n' 'Запуск: sh/lab05.sh [КОЛИЧЕСТВО] [--open]' >&2; exit 2 ;;
 esac
 title '5. Закон Ципфа'
 explain 5
 prepare
 mkdir -p build/lab05
-run ./build/ir zipf "$corpus" build/lab05/zipf.json build/lab05/zipf.svg "$count"
+cached_corpus zipf 'build/lab05/zipf.json build/lab05/zipf.svg' ./build/ir zipf "$corpus" build/lab05/zipf.json build/lab05/zipf.svg "$count"
 panel_begin 'Число слов и частоты'
 show_number build/lab05/zipf.json documents 'Обработано статей'
 show_number build/lab05/zipf.json total_tokens 'Всего токенов'
