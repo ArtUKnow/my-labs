@@ -1,0 +1,9 @@
+$ make -j4
+make: Nothing to be done for `all'.
+
+$ printf '%s\n' 'Hello, WORLD! Союз-2 3.14' | ./build/ir tokenize
+hello
+world
+союз-2
+3.14
+

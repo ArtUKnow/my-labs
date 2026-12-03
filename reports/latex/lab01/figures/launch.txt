@@ -1,0 +1,8 @@
+$ make -j4
+make: Nothing to be done for `all'.
+
+$ ./build/ir corpus-stats mongodb://127.0.0.1:27017/mai_labs build/examples/report_corpus.json 100
+
+$ cat build/examples/report_corpus.json
+{"storage":"MongoDB articles","documents":100,"raw_bytes":32317083,"text_bytes":3684484,"stored_bytes":1156249,"words":595555,"minimum_text_words_ascii_whitespace":3210,"avg_raw_bytes":323170.830000,"avg_text_bytes":36844.840000,"avg_words":5955.550000,"source_metadata_words":564649}
+

@@ -1,7 +1,7 @@
 [
   {
     "lab": 1,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
@@ -16,7 +16,7 @@
   },
   {
     "lab": 2,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
@@ -46,7 +46,7 @@
   },
   {
     "lab": 4,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
@@ -61,7 +61,7 @@
   },
   {
     "lab": 5,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
@@ -76,7 +76,7 @@
   },
   {
     "lab": 7,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
@@ -91,7 +91,7 @@
   },
   {
     "lab": 8,
-    "pages": 7,
+    "pages": 8,
     "main_identical": true,
     "style_identical": true,
     "title_matches_original_except_personal_fields": true,
