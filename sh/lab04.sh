@@ -12,6 +12,7 @@ case "$mode" in
 esac
 title '4. Стемминг'
 explain 4
+code_owner 'lab04_stemmer/stemmer.cpp' 'ir_stem'
 build_program
 mkdir -p build/lab04
 printf '%s\n' "Команда для слова: printf '%s\n' СЛОВО | ./build/ir stem"
@@ -46,4 +47,10 @@ for normalization in raw stem lemma; do
     ndcg=$(number "$output" avg_ndcg)
     box_row "$normalization" "$precision  $recall  $ndcg"
 done
+panel_end
+
+flow_begin 'Путь данных: стемминг'
+flow_step 'Берём выбранные словоформы' 'lab04_stemmer/stemmer.cpp' 'ir_stem_main' "$words"
+flow_step 'Применяем правила языка' 'lab04_stemmer/stemmer.cpp' 'ir_stem' 'Удаляем окончания по правилам; результат — основа слова, не обязательно словарная форма'
+flow_step 'Получаем основы' 'lab04_stemmer/stemmer.cpp' 'ir_stem' "Последний пример: $word → $stem. Все преобразования показаны выше"
 panel_end

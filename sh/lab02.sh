@@ -13,6 +13,7 @@ case "$mode" in
 esac
 title '2. Поисковый робот'
 explain 2
+code_owner 'lab02_crawler/crawler.cpp' 'ir_crawler_main'
 prepare
 mkdir -p build/lab02
 panel_begin 'Что проверяем'
@@ -23,6 +24,11 @@ panel_end
 capture build/lab02/tests.txt ./build/ir test-crawler
 sed -n '/^\[OK\]/p' build/lab02/tests.txt > build/lab02/steps.txt
 text_box 'Результат: загрузка и обновление' build/lab02/steps.txt
+flow_begin 'Путь данных: выполненные проверки робота'
+flow_step 'Локальный HTTP-сервер отдаёт тестовые ответы' 'lab02_crawler/crawler_tests.cpp' 'serve' '200: документ; 304: не изменился; 200: обновлённый документ'
+flow_step 'Работники параллельно скачивают документы' 'lab02_crawler/crawler_workers.h' 'download_worker' 'Число работников и пик одновременных запросов проверяются живым тестом'
+flow_step 'Проверяем загрузку и продолжение очереди' 'lab02_crawler/crawler_parallel_tests.cpp' 'ir_crawler_parallel_tests' "Результаты текущего прогона: build/lab02/tests.txt; пример: $(flow_preview build/lab02/steps.txt)"
+panel_end
 panel_begin 'Параллельность и продолжение загрузки'
 box_row 'Проверка четырёх одновременных запросов' 'ПРОЙДЕНО'
 box_row 'Возобновление и восемь разных документов' 'ПРОЙДЕНО'

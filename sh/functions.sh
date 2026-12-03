@@ -257,3 +257,28 @@ console_graph() {
     graph_columns=$((panel_width + 6))
     IR_REFRESH=$refresh ./sh/graph.sh "$1" "$2" "$graph_columns" "${IR_GRAPH_MODE:-image}"
 }
+
+code_owner() {
+    panel_begin 'Кто выполняет'
+    box_row 'Исходник' "$project/$1"
+    box_row 'Функция' "$2"
+    panel_end
+}
+
+flow_begin() {
+    panel_begin "$1"
+    flow_first=yes
+}
+
+flow_step() {
+    if [ "$flow_first" = no ]; then box_row '                              ↓'; fi
+    flow_first=no
+    box_row "Исходник: $2"
+    box_row "Исполнитель: $3"
+    box_row "$1"
+    box_row "$4"
+}
+
+flow_preview() {
+    awk '{for (i=1; i<=NF; i++) {printf "%s%s", words ? " " : "", $i; if (++words==12) exit}} END {print ""}' "$1"
+}

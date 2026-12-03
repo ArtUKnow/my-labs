@@ -7,8 +7,24 @@ if [ "${1:-}" = --menu ] || { [ "$#" -eq 0 ] && [ -t 0 ]; }; then
 fi
 title '8. Булев поиск'
 explain 8
+case "${1:-web}" in
+    web|serve) code_owner 'lab08_search/server.cpp' 'web::handle_client / web::search' ;;
+    *) code_owner 'lab08_search/search.cpp' 'ir_search_main' ;;
+esac
 prepare_index
 result_limit=${preset_limit:-5}
+flow_begin 'Путь данных: обработка поискового запроса'
+case "${1:-web}" in
+    web|serve)
+        flow_step 'Форма отправляет запрос на /api/search' 'lab08_search/server.cpp' 'web::handle_client / web::search' "Веб-поиск по индексу: $index"
+        ;;
+    *)
+        flow_step 'Получаем запрос из терминала' 'lab08_search/search.cpp' 'ir_search_main' "Индекс: $index; показываем до $result_limit результатов"
+        ;;
+esac
+flow_step 'Разбираем слова, операторы и скобки' 'lab08_search/query_parser.h' 'read_query_words / Parser' 'Слова нормализуются; выражение задаёт операции над списками ID'
+flow_step 'Читаем индекс, вычисляем ответ' 'lab08_search/result_order.h' 'order_results' 'Списки ID берём из postings.bin; названия и ссылки — из documents.bin; упорядочиваем найденные статьи'
+panel_end
 if [ "${1:-web}" = web ]; then
     run ./sh/server.sh start
     run open -a 'Google Chrome' "$project/lab08_search/index.html"
@@ -29,6 +45,9 @@ else
     printf '\n$ ./build/ir search %s --limit %s < build/lab08/queries.txt\n' "$index" "$result_limit"
     if ./build/ir search "$index" --limit "$result_limit" < build/lab08/queries.txt > build/lab08/results.txt 2> build/lab08/errors.txt; then
         text_box 'Результат: найденные статьи' build/lab08/results.txt
+        flow_begin 'Полученный ответ'
+        flow_step 'Результат текущего запроса' 'lab08_search/search.cpp' 'ir_search_main' "$(flow_preview build/lab08/results.txt)"
+        panel_end
     else
         cat build/lab08/errors.txt >&2
         exit 1
