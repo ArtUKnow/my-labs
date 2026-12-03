@@ -35,4 +35,3 @@ printf '\nГрафик в логарифмических координатах:
 if [ "${2:-}" = --open ]; then
     run open -a 'Google Chrome' "$project/build/lab05/zipf.svg"
 fi
-finish 'Частоты подсчитаны; график Ципфа построен.'

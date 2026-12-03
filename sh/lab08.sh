@@ -63,6 +63,5 @@ else
         /"median_ms":/ { time=$0; sub(/^.*: /,"",time); sub(/,$/,"",time); printf "%s\n  Документов: %s; медиана: %s мс\n",query,documents,time }
     ' lab08_search/results/benchmark.json > build/lab08/timing.txt
     text_box 'Измерения на полном индексе' build/lab08/timing.txt
-    finish 'Запросы выполнены; найденные статьи показаны.'
     printf '\nСвои запросы: ./sh/lab08.sh --stdin\nФорма поиска в Chrome: ./sh/lab08.sh\n'
 fi

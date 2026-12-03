@@ -46,4 +46,3 @@ box_row 'Всего' "$total_bytes байт"
 panel_end
 test_result test-index build/lab07/tests.txt
 printf '\nПостроить отдельный индекс: ./sh/lab07.sh build 100\n'
-finish 'Индекс прочитан; терм и список документов показаны.'

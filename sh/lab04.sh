@@ -47,4 +47,3 @@ for normalization in raw stem lemma; do
     box_row "$normalization" "$precision  $recall  $ndcg"
 done
 panel_end
-finish 'Основы слов получены; метрики сравнения показаны.'

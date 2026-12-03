@@ -30,4 +30,3 @@ show_number build/lab03/stats.json time_seconds 'Время токенизаци
 show_number build/lab03/stats.json kb_per_second 'Скорость' ' КиБ/с'
 panel_end
 console_graph time build/lab03/stats.json
-finish 'Текст разбит на токены; измерения и тесты завершены.'

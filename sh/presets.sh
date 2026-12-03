@@ -79,7 +79,6 @@ choose_preset() {
             *) ./lab02_crawler/start_mongodb.sh; test_command=selftest ;;
         esac
         test_result "$test_command" "build/lab$lab/tests.txt"
-        finish 'Выбранные проверки прошли; подробный результат сохранён.'
         exit 0
     fi
     case "$lab:$choice" in
@@ -126,9 +125,3 @@ explain() {
     panel_end
 }
 
-finish() {
-    panel_begin 'Итог'
-    box_row "$1"
-    box_row 'Статус выполнения' 'УСПЕШНО'
-    panel_end
-}
