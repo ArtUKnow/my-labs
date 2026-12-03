@@ -231,5 +231,5 @@ capture() {
 
 console_graph() {
     graph_columns=$((panel_width + 6))
-    awk -v kind="$1" -v columns="$graph_columns" -f sh/graph.awk "$2"
+    ./sh/graph.sh "$1" "$2" "$graph_columns"
 }
