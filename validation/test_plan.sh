@@ -14,6 +14,7 @@ cmp "$work/tokens" "$work/expected"; pass 'ЛР3: токены — точное 
 printf 'ракеты\nPARTICLES\n' | ./build/ir stem > "$work/stem"
 printf 'ракет\nparticl\n' > "$work/expected"
 cmp "$work/stem" "$work/expected"; pass 'ЛР4: основы — точное сравнение CLI'
+./build/ir test-corpus
 ./build/ir test-tokenizer; ./build/ir test-stemmer
 
 printf 'matrices\nnuclei\nindices\nspectra\ndata\naxes\n' | ./build/ir lemma > "$work/lemma"
@@ -85,5 +86,6 @@ else
  test "$?" -eq 2
 fi
 pass 'ЛР7: изменённый словарь требует перестроения индекса'
+./build/ir test-search; pass 'ЛР8: булев поиск, HTTP, JSON и цитаты'
 ./build/ir selftest; pass 'Полный встроенный набор'
 printf '\nTEST PLAN PASSED\n'

@@ -23,6 +23,13 @@ int main(int argc, char **argv) {
         return ir_evaluate_main(argc - 1, argv + 1);
     if (!strcmp(command, "mongo-import"))
         return ir_mongo_import_main(argc - 1, argv + 1);
+    if (!strcmp(command, "test-corpus"))
+        return ir_corpus_tests();
+    if (!strcmp(command, "test-search")) {
+        int errors = ir_index_tests();
+        errors += ir_server_tests();
+        return errors ? 1 : 0;
+    }
     if (!strcmp(command, "test-index"))
         return ir_index_tests();
     if (!strcmp(command, "test-crawler"))

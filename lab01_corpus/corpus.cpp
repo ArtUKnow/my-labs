@@ -96,13 +96,3 @@ int ir_prepare_main(int argc, char **argv) {
     fprintf(stderr, "Prepared paths for %d documents\n", count);
     return 0;
 }
-
-int ir_corpus_tests() {
-    const char *test = "\"a\"\"b\"";
-    char *field = copy_field(test, strlen(test));
-    clean_field(field);
-    int error = strcmp(field, "a\"b") != 0;
-    free(field);
-    fprintf(stderr, "corpus field tests: %s\n", error ? "FAILED" : "OK");
-    return error;
-}

@@ -71,6 +71,8 @@ choose_preset() {
         build_program
         mkdir -p "build/lab$lab"
         case "$lab" in
+            1) test_command=test-corpus ;;
+            8) test_command=test-search ;;
             2) ./lab02_crawler/start_mongodb.sh; test_command=test-crawler ;;
             3) test_command=test-tokenizer ;;
             4) test_command=test-stemmer ;;

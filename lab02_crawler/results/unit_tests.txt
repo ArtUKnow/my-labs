@@ -1,0 +1,101 @@
+crawler-worker 1: started
+crawler-worker 1: fetching [xml] 1 | active_requests: 1
+  URL: http://127.0.0.1:54073/article.xml
+downloaded	http://127.0.0.1:54073/article.xml
+crawler-worker 1: downloaded — [xml] 1
+crawler-worker 1: stopped
+workers: 1
+started_workers: 1
+peak_parallel_requests: 1
+processed: 1
+errors: 0
+pending: 0
+[OK] Первое скачивание: HTTP 200, сохранено содержимое abc и его SHA-256
+crawler-worker 1: started
+crawler-worker 1: fetching [xml] 1 | active_requests: 1
+  URL: http://127.0.0.1:54073/article.xml
+unchanged	http://127.0.0.1:54073/article.xml
+crawler-worker 1: unchanged — [xml] 1
+crawler-worker 1: stopped
+workers: 1
+started_workers: 1
+peak_parallel_requests: 1
+processed: 1
+errors: 0
+pending: 0
+[OK] Повторная проверка: HTTP 304, сохранённое содержимое abc не изменилось
+crawler-worker 1: started
+crawler-worker 1: fetching [xml] 1 | active_requests: 1
+  URL: http://127.0.0.1:54073/article.xml
+updated	http://127.0.0.1:54073/article.xml
+crawler-worker 1: updated — [xml] 1
+crawler-worker 1: stopped
+workers: 1
+started_workers: 1
+peak_parallel_requests: 1
+processed: 1
+errors: 0
+pending: 0
+[OK] Страница изменилась: HTTP 200, содержимое заменено на changed
+native crawler HTTP200/304/changed, MongoDB, gzip, SHA256: OK
+crawler-worker 4: started
+crawler-worker 1: started
+crawler-worker 3: started
+crawler-worker 4: fetching [xml] Parallel fixture | active_requests: 1
+  URL: http://127.0.0.1:54089/article-0.xml
+crawler-worker 1: fetching [xml] Parallel fixture | active_requests: 2
+  URL: http://127.0.0.1:54089/article-1.xml
+crawler-worker 2: started
+crawler-worker 3: fetching [xml] Parallel fixture | active_requests: 3
+  URL: http://127.0.0.1:54089/article-2.xml
+crawler-worker 2: fetching [xml] Parallel fixture | active_requests: 4
+  URL: http://127.0.0.1:54089/article-3.xml
+downloaded	http://127.0.0.1:54089/article-3.xml
+crawler-worker 2: downloaded — [xml] Parallel fixture
+crawler-worker 2: stopped
+downloaded	http://127.0.0.1:54089/article-1.xml
+crawler-worker 1: downloaded — [xml] Parallel fixture
+crawler-worker 1: stopped
+downloaded	http://127.0.0.1:54089/article-2.xml
+crawler-worker 3: downloaded — [xml] Parallel fixture
+crawler-worker 3: stopped
+downloaded	http://127.0.0.1:54089/article-0.xml
+crawler-worker 4: downloaded — [xml] Parallel fixture
+crawler-worker 4: stopped
+workers: 4
+started_workers: 4
+peak_parallel_requests: 4
+processed: 4
+errors: 0
+pending: 4
+crawler-worker 2: started
+crawler-worker 1: started
+crawler-worker 3: started
+crawler-worker 2: fetching [xml] Parallel fixture | active_requests: 1
+  URL: http://127.0.0.1:54089/article-4.xml
+crawler-worker 1: fetching [xml] Parallel fixture | active_requests: 2
+  URL: http://127.0.0.1:54089/article-5.xml
+crawler-worker 4: started
+crawler-worker 3: fetching [xml] Parallel fixture | active_requests: 3
+  URL: http://127.0.0.1:54089/article-6.xml
+crawler-worker 4: fetching [xml] Parallel fixture | active_requests: 4
+  URL: http://127.0.0.1:54089/article-7.xml
+downloaded	http://127.0.0.1:54089/article-4.xml
+crawler-worker 2: downloaded — [xml] Parallel fixture
+crawler-worker 2: stopped
+downloaded	http://127.0.0.1:54089/article-5.xml
+crawler-worker 1: downloaded — [xml] Parallel fixture
+crawler-worker 1: stopped
+downloaded	http://127.0.0.1:54089/article-7.xml
+crawler-worker 4: downloaded — [xml] Parallel fixture
+crawler-worker 4: stopped
+downloaded	http://127.0.0.1:54089/article-6.xml
+crawler-worker 3: downloaded — [xml] Parallel fixture
+crawler-worker 3: stopped
+workers: 4
+started_workers: 4
+peak_parallel_requests: 4
+processed: 4
+errors: 0
+pending: 0
+parallel crawler: four overlapping HTTP requests, exact max_pages, eight unique resources and inflight recovery: OK

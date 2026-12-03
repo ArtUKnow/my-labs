@@ -1,6 +1,7 @@
 #include "index.h"
 #include "text.h"
 #include "mongo_corpus.h"
+#include "../common/test_output.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -26,7 +27,8 @@ int ir_quote_tests() {
         {"Запрос без положительных термов", "", "", "Начало статьи.", "Unrelated", 1, false},
         {"Терм только в метаданных", "absent", "", "An unrelated article.", "Unrelated", 1, false}
     };
-    int errors = 0;
+    test_output::Report report;
+    report.begin("8. Выбор и подсветка цитат");
     for (const Test &test : tests) {
         char body[2048] = "";
         for (int i = 0; i < 60; ++i)
@@ -46,12 +48,15 @@ int ir_quote_tests() {
         ir_tokenize(std::vector<char>(quote, quote + end - start), match_quote_token, &match);
         if (test.later)
             good = good && match.count == words.terms.length && match.matches.length;
-        if (!good) {
-            fprintf(stderr, "[FAIL] Цитаты: %s\n", test.name);
-            ++errors;
-        }
+        char parameters[1024], expected[512], actual[1024];
+        snprintf(parameters, sizeof parameters, "префикс: 60 предложений Unrelated text.; текст=%s; запрос=%s %s; режим=%d",
+                 test.body, test.query, test.second, test.mode);
+        snprintf(expected, sizeof expected, "есть '%s'; начало%s0; полное предложение%s",
+                 test.expected, test.later ? ">" : "=", test.later ? "; все термы совпали" : "");
+        snprintf(actual, sizeof actual, "цитата=%s; начало=%zu; термов=%zu/%zu; совпавших токенов=%zu",
+                 quote, start, match.count, words.terms.length, match.matches.length);
+        report.check(test.name, parameters, expected, actual, good);
         free(quote);
     }
-    fprintf(stderr, "Цитаты: %zu проверок, ошибок: %d\n", sizeof tests / sizeof *tests, errors);
-    return errors;
+    return report.finish();
 }

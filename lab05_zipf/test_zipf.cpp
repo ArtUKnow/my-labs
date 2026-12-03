@@ -1,20 +1,16 @@
 #include "text.h"
 #include "../common/text_support.h"
 #include <cmath>
+#include "../common/test_output.h"
 
 namespace {
 #include "frequency_table.h"
 #include "frequency_sort.h"
 #include "fitting.h"
-int total, failed;
+test_output::Report report;
 void check(const char *name, const char *input, const char *expected, const char *actual,
            bool good) {
-    ++total;
-    if (!good)
-        ++failed;
-    printf("\n[%s] %d. %s\n  Вход / параметры: %s\n  Ожидалось: %s\n  Получено: %s\n",
-           good ? "OK" : "FAIL", total, name, input, expected, actual);
-    fflush(stdout);
+    report.check(name, input, expected, actual, good);
 }
 uint64_t frequency(Frequencies &table, const char *word) {
     size_t at = hash(word) & (table.capacity - 1);
@@ -59,8 +55,7 @@ void fit_case(const char *name, uint64_t *counts, size_t size, double expected_s
 }
 
 int ir_zipf_tests() {
-    total = failed = 0;
-    puts("ЛР5: реальные проверки частот, сортировки и закона Ципфа");
+    report.begin("5. Частоты, сортировка и закон Ципфа");
     count_case("", "dark", 0);
     count_case(".,!?", "dark", 0);
     count_case("Dark dark DARK matter", "dark", 3);
@@ -108,6 +103,5 @@ int ir_zipf_tests() {
     fit_case("Постоянная частота: нулевой наклон", constant, 3, 0, 7);
     fit_case("Один термин: конечные параметры", single, 1, 1, 8);
     fit_case("Пустой словарь: без NaN", NULL, 0, 1, 0);
-    printf("\nИтого: %d; успешно: %d; ошибок: %d\n", total, total - failed, failed);
-    return failed ? 1 : 0;
+    return report.finish();
 }
