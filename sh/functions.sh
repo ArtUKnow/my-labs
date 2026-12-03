@@ -162,8 +162,22 @@ prepare_index() {
 test_result() {
     command=$1
     output=$2
-    printf '\n%s  $ ./build/ir %s > %s 2>&1%s\n' "$muted" "$command" "$output" "$reset"
-    if ./build/ir "$command" > "$output" 2>&1; then
+    printf '\n%s  $ ./build/ir %s%s\n' "$muted" "$command" "$reset"
+    printf '  Запускаю проверки заново. Копия вывода: %s\n' "$output"
+    test_work=$(mktemp -d /tmp/mai-test-status.XXXXXX)
+    if (
+        if ./build/ir "$command"; then
+            printf '0\n' > "$test_work/status"
+        else
+            printf '%s\n' "$?" > "$test_work/status"
+        fi
+    ) 2>&1 | tee "$output"; then
+        test_status=$(cat "$test_work/status")
+    else
+        test_status=1
+    fi
+    rm -r "$test_work"
+    if [ "$test_status" -eq 0 ]; then
         panel_begin 'Тесты'
         printf '%s' "$green"
         box_row 'Результат' 'ПРОЙДЕНО'
@@ -173,8 +187,7 @@ test_result() {
         panel_end
     else
         printf '%s  ТЕСТЫ НЕ ПРОЙДЕНЫ%s\n' "$red" "$reset" >&2
-        cat "$output"
-        return 1
+        return "$test_status"
     fi
 }
 

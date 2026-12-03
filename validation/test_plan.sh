@@ -15,6 +15,7 @@ printf 'ракеты\nPARTICLES\n' | ./build/ir stem > "$work/stem"
 printf 'ракет\nparticle\n' > "$work/expected"
 cmp "$work/stem" "$work/expected"; pass 'ЛР4: основы — точное сравнение CLI'
 ./build/ir test-tokenizer; ./build/ir test-stemmer
+./build/ir test-zipf; pass 'ЛР5: частоты, рост таблицы, сортировка и параметры закона Ципфа'
 ./build/ir test-crawler; pass 'ЛР2: MongoDB, HTTP200/304/изменение, сохранение gzip и SHA256'
 printf 'Dark matter particles\n' | gzip > "$work/a.gz"
 printf 'Dark quark\n' | gzip > "$work/b.gz"

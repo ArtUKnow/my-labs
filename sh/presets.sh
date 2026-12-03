@@ -73,6 +73,7 @@ choose_preset() {
             2) ./lab02_crawler/start_mongodb.sh; test_command=test-crawler ;;
             3) test_command=test-tokenizer ;;
             4) test_command=test-stemmer ;;
+            5) test_command=test-zipf ;;
             7) test_command=test-index ;;
             *) ./lab02_crawler/start_mongodb.sh; test_command=selftest ;;
         esac

@@ -31,6 +31,8 @@ int main(int argc, char **argv) {
         return ir_tokenizer_tests();
     if (!strcmp(command, "test-stemmer"))
         return ir_stemmer_tests();
+    if (!strcmp(command, "test-zipf"))
+        return ir_zipf_tests();
     if (!strcmp(command, "prepare"))
         return ir_prepare_main(argc - 1, argv + 1);
     if (!strcmp(command, "corpus-stats"))
@@ -47,6 +49,7 @@ int main(int argc, char **argv) {
         return ir_search_main(argc - 1, argv + 1);
     if (!strcmp(command, "selftest")) {
         int errors = ir_text_tests();
+        errors += ir_zipf_tests();
         fflush(stdout);
         errors += ir_index_tests();
         fflush(stdout);
