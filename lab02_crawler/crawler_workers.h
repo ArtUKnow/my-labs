@@ -13,6 +13,10 @@ struct Workers {
         pthread_mutex_destroy(&mutex);
     }
 };
+struct CrawlerWorker {
+    Workers *pool;
+    int number;
+};
 double clock_seconds() {
     timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
@@ -82,7 +86,8 @@ bool request_slot(Workers &pool) {
     return false;
 }
 void *download_worker(void *state) {
-    Workers &pool = *(Workers *)state;
+    CrawlerWorker &worker = *(CrawlerWorker *)state;
+    Workers &pool = *worker.pool;
     Database database;
     if (!connect_database(pool.config, database)) {
         pthread_mutex_lock(&pool.mutex);
@@ -90,6 +95,10 @@ void *download_worker(void *state) {
         pthread_mutex_unlock(&pool.mutex);
         return NULL;
     }
+    pthread_mutex_lock(&pool.mutex);
+    printf("crawler-worker %d: started\n", worker.number);
+    fflush(stdout);
+    pthread_mutex_unlock(&pool.mutex);
     while (char *url = claim_document(pool, database)) {
         Source *source = pool.sources.find(url);
         Previous previous;
@@ -106,6 +115,9 @@ void *download_worker(void *state) {
             ++pool.active;
             if (pool.active > pool.peak)
                 pool.peak = pool.active;
+            printf("crawler-worker %d: fetching %s | active_requests: %ld\n",
+                   worker.number, url, pool.active);
+            fflush(stdout);
             pthread_mutex_unlock(&pool.mutex);
             good = fetch(*source, previous, pool.config, response, error);
             pthread_mutex_lock(&pool.mutex);
@@ -124,19 +136,27 @@ void *download_worker(void *state) {
         if (!good)
             ++pool.errors;
         printf("%s\t%s\n", good ? result : "error", url);
+        printf("crawler-worker %d: %s\n", worker.number, good ? result : "error");
+        fflush(stdout);
         if (!good)
             fprintf(stderr, "crawler: %s: %s\n", url, error);
         pthread_mutex_unlock(&pool.mutex);
         free(url);
     }
+    pthread_mutex_lock(&pool.mutex);
+    printf("crawler-worker %d: stopped\n", worker.number);
+    fflush(stdout);
+    pthread_mutex_unlock(&pool.mutex);
     return NULL;
 }
 int run_queue(Database &database, const Sources &sources, const Config &config) {
     Workers pool(sources, config);
     pthread_t threads[32];
+    CrawlerWorker workers[32];
     int started = 0;
     for (int i = 0; i < config.workers; ++i) {
-        int status = pthread_create(&threads[i], NULL, download_worker, &pool);
+        workers[i] = {&pool, i + 1};
+        int status = pthread_create(&threads[i], NULL, download_worker, &workers[i]);
         if (status) {
             fprintf(stderr, "Cannot start crawler thread: %s\n", strerror(status));
             pthread_mutex_lock(&pool.mutex);
@@ -160,8 +180,9 @@ int run_queue(Database &database, const Sources &sources, const Config &config) 
     if (pending < 0)
         database_error(false, error);
     printf(
-        "workers: %ld\npeak_parallel_requests: %ld\nprocessed: %ld\nerrors: %ld\npending: %lld\n",
-        config.workers, pool.peak, pool.processed, pool.errors, (long long)pending);
+        "workers: %ld\nstarted_workers: %d\npeak_parallel_requests: %ld\nprocessed: %ld\nerrors: %ld\npending: %lld\n",
+        config.workers, started, pool.peak, pool.processed, pool.errors, (long long)pending);
+    fflush(stdout);
     return pool.failed || pool.errors || pending < 0 || stop_requested ||
                    (!config.max_pages && pending > 0)
                ? 1
